@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Dentistico Menini, Mobile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#efefed;
+      --card:#f5f5f3;
+      --text:#1e1f20;
+      --muted:#666b70;
+      --line:#d8d8d4;
+      --blue:#3d506d;
+      --white:#ffffff;
+      --radius:22px;
+      --shadow:0 1px 0 rgba(0,0,0,.04);
+      --max:430px;
+    }
+
+    *{box-sizing:border-box}
+    html{
+      scroll-behavior:smooth;
+      overflow-x:clip;
+      max-width:100%;
+    }
+    body{
+      margin:0;
+      background:#dadad8;
+      color:var(--text);
+      font-family:"Manrope", Arial, sans-serif;
+      overflow-x:clip;
+      overflow-wrap:break-word;
+    }
+    img,video{max-width:100%;height:auto}
+
+    .phone-shell{
+      width:100%;
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      padding:0;
+    }
+
+    .mobile-site{
+      width:100%;
+      max-width:min(var(--max),100%);
+      background:var(--bg);
+      min-height:100vh;
+      position:relative;
+      overflow-x:clip;
+      overflow-y:visible;
+      box-shadow:0 0 0 1px rgba(0,0,0,.02);
+    }
+
+    .container{padding:14px}
+    .section{padding:18px 14px}
+    .section + .section{padding-top:8px}
+
+    .topbar{
+      position:sticky;
+      top:0;
+      z-index:20;
+      background:rgba(239,239,237,.88);
+      backdrop-filter: blur(10px);
+      border-bottom:1px solid rgba(0,0,0,.04);
+    }
+
+    .nav{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:14px;
+      min-width:0;
+    }
+
+    .brand{
+      font-size:17px;
+      font-weight:700;
+      letter-spacing:-.03em;
+      line-height:1.05;
+      max-width:190px;
+      min-width:0;
+    }
+
+    .nav-actions{
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+
+    .icon-btn{
+      width:44px;
+      height:44px;
+      border-radius:999px;
+      border:1px solid rgba(0,0,0,.08);
+      background:#fff;
+      display:grid;
+      place-items:center;
+      font-size:17px;
+      cursor:pointer;
+    }
+
+    .cta-mini{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-height:44px;
+      padding:0 16px;
+      border-radius:999px;
+      background:#1f2225;
+      color:#fff;
+      text-decoration:none;
+      font-weight:700;
+      font-size:12px;
+      letter-spacing:-.02em;
+      white-space:nowrap;
+    }
+
+    .mobile-menu{
+      display:none;
+      padding:0 14px 14px;
+    }
+
+    .mobile-menu.open{display:block}
+
+    .menu-panel{
+      background:#fff;
+      border-radius:22px;
+      padding:14px;
+      box-shadow:var(--shadow);
+    }
+
+    .menu-panel a{
+      display:block;
+      text-decoration:none;
+      color:var(--text);
+      padding:12px 4px;
+      border-bottom:1px solid var(--line);
+      font-weight:600;
+    }
+
+    .menu-panel a:last-child{border-bottom:none}
+
+    .hero{
+      padding:12px 14px 8px;
+    }
+
+    .hero-card{
+      position:relative;
+      overflow:hidden;
+      border-radius:26px;
+      min-height:620px;
+      background:#ddd;
+      box-shadow:var(--shadow);
+    }
+
+    .hero-media{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      object-position:68% center;
+    }
+
+    .hero-overlay{
+      position:absolute;
+      inset:0;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,.35) 32%, rgba(255,255,255,.88) 72%, rgba(255,255,255,.96) 100%),
+        linear-gradient(90deg, rgba(245,245,243,.98) 0%, rgba(245,245,243,.72) 45%, rgba(245,245,243,.06) 100%);
+    }
+
+    .hero-content{
+      position:relative;
+      z-index:1;
+      display:flex;
+      flex-direction:column;
+      justify-content:flex-end;
+      min-height:620px;
+      padding:22px;
+      min-width:0;
+      width:100%;
+    }
+
+    .hero h1{
+      margin:0 0 14px;
+      font-size:52px;
+      line-height:.92;
+      letter-spacing:-.06em;
+      text-transform:uppercase;
+      max-width:min(240px,100%);
+      font-weight:700;
+      overflow-wrap:anywhere;
+    }
+
+    .hero p{
+      margin:0 0 18px;
+      color:#3d4248;
+      font-size:15px;
+      line-height:1.55;
+      max-width:290px;
+    }
+
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      min-height:52px;
+      border-radius:999px;
+      text-decoration:none;
+      font-weight:800;
+      letter-spacing:-.02em;
+      padding:0 20px;
+      width:max-content;
+      font-size:15px;
+      transition:.18s ease;
+    }
+
+    .btn-dark{background:#1f2225;color:#fff}
+    .btn-light{background:#f2f2f0;color:#1f2225}
+    .btn-blue{background:var(--blue);color:#fff}
+    .btn:hover{transform:translateY(-1px)}
+
+    .eyebrow{
+      font-size:13px;
+      color:#737679;
+      text-transform:uppercase;
+      letter-spacing:-.02em;
+      margin-bottom:10px;
+    }
+
+    .section-title{
+      margin:0 0 10px;
+      font-size:42px;
+      line-height:.96;
+      letter-spacing:-.06em;
+      text-transform:uppercase;
+      font-weight:700;
+      overflow-wrap:anywhere;
+      max-width:100%;
+    }
+
+    .section-text{
+      margin:0;
+      color:#50555b;
+      font-size:15px;
+      line-height:1.6;
+      max-width:360px;
+    }
+
+    .offers-grid{
+      margin-top:18px;
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:10px;
+    }
+
+    .service-card{
+      background:var(--card);
+      border-radius:22px;
+      padding:18px;
+      min-height:182px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      box-shadow:var(--shadow);
+      min-width:0;
+    }
+
+    .service-card.blue{
+      background:var(--blue);
+      color:#fff;
+    }
+
+    .service-index{
+      font-size:18px;
+      color:#9a9da2;
+      letter-spacing:-.03em;
+    }
+
+    .service-card.blue .service-index{color:rgba(255,255,255,.5)}
+
+    .service-card h3{
+      margin:14px 0 8px;
+      font-size:19px;
+      line-height:1.05;
+      letter-spacing:-.04em;
+      font-weight:700;
+    }
+
+    .service-card p{
+      margin:0;
+      font-size:14px;
+      line-height:1.5;
+      color:inherit;
+      opacity:.9;
+    }
+
+    .service-image{
+      position:relative;
+      min-height:182px;
+      border-radius:22px;
+      overflow:hidden;
+      box-shadow:var(--shadow);
+    }
+
+    .service-image img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+
+    .service-image .btn{
+      position:absolute;
+      left:16px;
+      bottom:16px;
+      min-height:48px;
+      padding:0 18px;
+    }
+
+    .clinic-grid{
+      margin-top:18px;
+      display:grid;
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+
+    .image-card{
+      position:relative;
+      overflow:hidden;
+      border-radius:22px;
+      min-height:220px;
+      background:#ddd;
+      box-shadow:var(--shadow);
+    }
+
+    .image-card.tall{min-height:280px}
+
+    .image-card img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+
+    .image-card .btn{
+      position:absolute;
+      left:16px;
+      bottom:16px;
+    }
+
+    .team-lead{
+      margin-top:16px;
+      background:#fff;
+      border-radius:24px;
+      padding:18px;
+      box-shadow:var(--shadow);
+    }
+
+    .team-lead-top{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:12px;
+    }
+
+    .team-lead h3{
+      margin:0;
+      font-size:22px;
+      line-height:1.02;
+      letter-spacing:-.05em;
+      text-transform:uppercase;
+      overflow-wrap:anywhere;
+    }
+
+    .team-lead p{
+      margin:0;
+      color:#51565c;
+      line-height:1.6;
+      font-size:14px;
+    }
+
+    .team-cards{
+      margin-top:14px;
+      display:grid;
+      gap:12px;
+    }
+
+    .doctor-card{
+      background:#fff;
+      border-radius:22px;
+      overflow:hidden;
+      box-shadow:var(--shadow);
+    }
+
+    .doctor-card img{
+      width:100%;
+      height:280px;
+      object-fit:cover;
+      display:block;
+    }
+
+    .doctor-content{
+      padding:16px;
+    }
+
+    .doctor-content h4{
+      margin:0 0 8px;
+      font-size:21px;
+      line-height:1.05;
+      letter-spacing:-.04em;
+      font-weight:700;
+      overflow-wrap:anywhere;
+    }
+
+    .doctor-content p{
+      margin:0;
+      color:#4f545a;
+      font-size:14px;
+      line-height:1.6;
+    }
+
+    .insight-grid{
+      margin-top:18px;
+      display:grid;
+      gap:12px;
+    }
+
+    .insight-hero{
+      background:#f5f5f3;
+      border-radius:22px;
+      overflow:hidden;
+      box-shadow:var(--shadow);
+    }
+
+    .insight-hero img{
+      width:100%;
+      height:260px;
+      object-fit:cover;
+      display:block;
+    }
+
+    .insight-content{
+      padding:18px;
+    }
+
+    .insight-tag{
+      font-size:12px;
+      text-transform:uppercase;
+      color:#73787d;
+      margin-bottom:14px;
+    }
+
+    .insight-title{
+      margin:0 0 10px;
+      font-size:28px;
+      line-height:1.02;
+      letter-spacing:-.05em;
+      overflow-wrap:anywhere;
+    }
+
+    .insight-copy{
+      margin:0;
+      color:#4f555a;
+      line-height:1.65;
+      font-size:14px;
+    }
+
+    .mini-insights{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:12px;
+    }
+
+    .mini-card{
+      background:#f5f5f3;
+      border-radius:22px;
+      overflow:hidden;
+      box-shadow:var(--shadow);
+      min-width:0;
+    }
+
+    .mini-card img{
+      width:100%;
+      height:150px;
+      object-fit:cover;
+      display:block;
+    }
+
+    .mini-card .text{
+      padding:16px;
+    }
+
+    .mini-card .kicker{
+      font-size:12px;
+      text-transform:uppercase;
+      color:#767b80;
+      margin-bottom:10px;
+    }
+
+    .mini-card h4{
+      margin:0;
+      font-size:21px;
+      line-height:1.02;
+      letter-spacing:-.05em;
+      overflow-wrap:anywhere;
+    }
+
+    .faq-box{
+      margin-top:16px;
+      background:#eceae5;
+      border-radius:22px;
+      overflow:hidden;
+      box-shadow:var(--shadow);
+    }
+
+    .faq-item{
+      border-bottom:1px solid #d7d5d1;
+    }
+
+    .faq-item:last-child{border-bottom:none}
+
+    .faq-question{
+      width:100%;
+      padding:20px 18px;
+      text-align:left;
+      border:none;
+      background:transparent;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      font-size:16px;
+      font-weight:600;
+      color:var(--text);
+      font-family:inherit;
+    }
+
+    .faq-icon{
+      font-size:22px;
+      line-height:1;
+      color:#333;
+      flex:0 0 auto;
+    }
+
+    .faq-answer{
+      display:none;
+      padding:0 18px 18px;
+      color:#4f555a;
+      line-height:1.65;
+      font-size:14px;
+    }
+
+    .faq-item.open .faq-answer{display:block}
+    .faq-item.open .faq-icon{transform:rotate(45deg)}
+
+    .book-wrap{
+      padding-top:4px;
+    }
+
+    .book-image{
+      border-radius:22px 22px 0 0;
+      overflow:hidden;
+      height:260px;
+    }
+
+    .book-image img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      object-position:center;
+      display:block;
+    }
+
+    .book-panel{
+      background:var(--blue);
+      color:#fff;
+      border-radius:0 0 22px 22px;
+      padding:22px 18px 18px;
+    }
+
+    .book-title{
+      margin:0 0 18px;
+      font-size:54px;
+      line-height:.9;
+      letter-spacing:-.07em;
+      text-transform:uppercase;
+      font-weight:600;
+      overflow-wrap:anywhere;
+      max-width:100%;
+    }
+
+    .book-form{
+      display:grid;
+      gap:12px;
+    }
+
+    .field{
+      width:100%;
+      min-height:52px;
+      border-radius:999px;
+      border:1.5px solid rgba(255,255,255,.55);
+      background:transparent;
+      color:#fff;
+      padding:0 18px;
+      font:inherit;
+      outline:none;
+    }
+
+    .field::placeholder{color:rgba(255,255,255,.84)}
+
+    .book-submit{
+      width:100%;
+      min-height:54px;
+      border-radius:999px;
+      border:none;
+      background:#f3f3f1;
+      color:#1f2225;
+      font:inherit;
+      font-weight:800;
+      cursor:pointer;
+    }
+
+    .newsletter{
+      text-align:center;
+      padding-top:28px;
+    }
+
+    .newsletter h3{
+      margin:0 0 16px;
+      font-size:24px;
+      line-height:1.1;
+      letter-spacing:-.04em;
+      text-transform:uppercase;
+      overflow-wrap:anywhere;
+    }
+
+    .newsletter-row{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:12px;
+      margin-top:12px;
+    }
+
+    .newsletter input{
+      min-height:52px;
+      border-radius:999px;
+      border:1px solid #cfd1d4;
+      padding:0 18px;
+      font:inherit;
+      background:#f6f6f5;
+    }
+
+    .newsletter button{
+      min-height:52px;
+      border:none;
+      border-radius:999px;
+      background:var(--blue);
+      color:#fff;
+      font:inherit;
+      font-weight:800;
+      cursor:pointer;
+    }
+
+    .footer{
+      padding:28px 14px 26px;
+    }
+
+    .footer-box{
+      border-top:1px solid #d2d2ce;
+      padding-top:22px;
+      display:grid;
+      gap:18px;
+    }
+
+    .footer-col h4{
+      margin:0 0 12px;
+      font-size:16px;
+      line-height:1.1;
+      letter-spacing:-.03em;
+      text-transform:uppercase;
+    }
+
+    .footer-col p,
+    .footer-col a{
+      margin:0 0 10px;
+      color:#353a40;
+      text-decoration:none;
+      line-height:1.55;
+      display:block;
+    }
+
+    .footer-bottom{
+      margin-top:12px;
+      padding-top:18px;
+      border-top:1px solid #d2d2ce;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      color:#545960;
+      font-size:13px;
+    }
+
+    .spacer-cta{
+      margin-top:18px;
+    }
+
+    @media (min-width: 431px){
+      .mobile-site{border-left:1px solid rgba(0,0,0,.03);border-right:1px solid rgba(0,0,0,.03)}
+    }
+  </style>
+</head>
+<body id="top">
+  <div class="phone-shell">
+    <div class="mobile-site">
+      <div class="topbar">
+        <div class="nav">
+          <div class="brand">Studio Dentistico Menini</div>
+          <div class="nav-actions">
+            <a class="cta-mini" href="#book">Prenota</a>
+            <button class="icon-btn" id="menuToggle" aria-label="Apri menu">☰</button>
+          </div>
+        </div>
+        <div class="mobile-menu" id="mobileMenu">
+          <div class="menu-panel">
+            <a href="#services">Servizi</a>
+            <a href="#clinic">Clinica</a>
+            <a href="#team">Team</a>
+            <a href="#insights">Approfondimenti</a>
+            <a href="#faq">FAQ</a>
+            <a href="#book">Prenota visita</a>
+          </div>
+        </div>
+      </div>
+
+      <section class="hero">
+        <div class="hero-card">
+          <img class="hero-media" src="https://cdn.prod.website-files.com/662e5390115777703fa6e8da/66436c298380209fe979a912_Hero%20Image%20New1.webp" alt="Hero" />
+          <div class="hero-overlay"></div>
+          <div class="hero-content">
+            <h1>Ci prendiamo cura del tuo sorriso</h1>
+            <p>Un team esperto, trattamenti personalizzati e un ambiente accogliente per la salute dei tuoi denti.</p>
+            <a class="btn btn-dark" href="#book">Prenota una visita ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="services">
+        <div class="eyebrow">I nostri servizi</div>
+        <h2 class="section-title">Cosa facciamo</h2>
+        <p class="section-text">Cure personalizzate, dalla pulizia dentale ai trattamenti estetici e implantari. Layout mobile ispirato al reference.</p>
+
+        <div class="offers-grid">
+          <article class="service-card">
+            <div class="service-index">/1</div>
+            <div>
+              <h3>Faccette dentali</h3>
+              <p>Soluzioni su misura per migliorare l'estetica del sorriso.</p>
+            </div>
+          </article>
+
+          <article class="service-card blue">
+            <div class="service-index">/2</div>
+            <div>
+              <h3>Sbiancamento</h3>
+              <p>Trattamenti per valorizzare il colore naturale dei denti.</p>
+            </div>
+          </article>
+
+          <article class="service-card">
+            <div class="service-index">/3</div>
+            <div>
+              <h3>Corone dentali</h3>
+              <p>Protezione e recupero estetico dei denti danneggiati.</p>
+            </div>
+          </article>
+
+          <article class="service-card blue">
+            <div class="service-index">/4</div>
+            <div>
+              <h3>Impianti dentali</h3>
+              <p>Una soluzione stabile per denti mancanti e funzione masticatoria.</p>
+            </div>
+          </article>
+
+          <div class="service-image" style="grid-column:1 / -1;">
+            <img src="https://cdn.prod.website-files.com/662e5390115777703fa6e8e9/663b4ca2ca7a8e7327cc47b9_pexels-tara-winstead-7723599%20copy.webp" alt="Servizi" />
+            <a class="btn btn-dark" href="#book">Scopri i servizi</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="clinic">
+        <div class="eyebrow">La clinica</div>
+        <h2 class="section-title">La nostra clinica</h2>
+        <p class="section-text">Tecnologia, precisione e accoglienza. Una sezione mobile pensata come nel sito di riferimento, con immagini ampie e call to action ben visibili.</p>
+
+        <div class="clinic-grid">
+          <div class="image-card">
+            <img src="https://cdn.prod.website-files.com/662e5390115777703fa6e8da/663a68b645c5aaf6dbbe5d51_Clinic%202.webp" alt="Clinica 1" />
+          </div>
+          <div class="image-card">
+            <img src="https://cdn.prod.website-files.com/662e5390115777703fa6e8da/663a68b645c5aaf6dbbe5d51_Clinic%202.webp" alt="Clinica 2" style="object-position:center right;" />
+            <a class="btn btn-light" href="#book">Prenota visita</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="team">
+        <div class="eyebrow">Chi siamo</div>
+        <h2 class="section-title">Il nostro team</h2>
+        <p class="section-text">Professionisti qualificati, approccio umano e attenzione al comfort del paziente.</p>
+
+        <div class="team-lead">
+          <div class="team-lead-top">
+            <h3>Un team di esperti</h3>
+            <a class="btn btn-dark" href="#book" style="min-height:44px;padding:0 16px;font-size:12px;">Chi siamo</a>
+          </div>
+          <p>Questa area riprende la logica della sezione team del sito reference. Puoi sostituire testi, nomi e immagini in un secondo momento.</p>
+        </div>
+
+        <div class="team-cards">
+          <article class="doctor-card">
+            <img src="https://cdn.prod.website-files.com/662e5390115777703fa6e8da/663b6ffbbdc285e30c4784b0_DrMarc.webp" alt="Dottore 1" />
+            <div class="doctor-content">
+              <h4>Dott. Menini</h4>
+              <p>Professionista dedicato alla cura del sorriso, con approccio preciso e attenzione ai dettagli.</p>
+            </div>
+          </article>
+
+          <article class="doctor-card">
+            <img src="https://cdn.prod.website-files.com/662e5390115777703fa6e8da/663a6d4f43303ddf38050a6a_Team%20Member1%20copy.webp" alt="Dottore 2" />
+            <div class="doctor-content">
+              <h4>Dott.ssa Rossi</h4>
+              <p>Esperienza clinica e capacità di mettere a proprio agio il paziente in ogni fase del trattamento.</p>
+            </div>
+          </article>
+
+          <article class="doctor-card">
+            <img src="https://cdn.prod.website-files.com/662e5390115777703fa6e8da/663a6d4ee9cc0a87bb0aa5a1_Team%20Member%203%20copy.webp" alt="Dottore 3" />
+            <div class="doctor-content">
+              <h4>Dott. Bianchi</h4>
+              <p>Un profilo dedicato ai trattamenti conservativi e alla continuità del rapporto con il paziente.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="insights">
+        <div class="eyebrow">News e approfondimenti</div>
+        <h2 class="section-title">Approfondimenti</h2>
+
+        <div class="insight-grid">
+          <article class="insight-hero">
+            <img src="https://cdn.prod.website-files.com/662e5390115777703fa6e8e9/663b55a58595ecae8c9a009c_Woman%20Laughing%2012.webp" alt="Articolo principale" />
+            <div class="insight-content">
+              <div class="insight-tag">Innovazione</div>
+              <h3 class="insight-title">Dietro il sorriso, una giornata nello studio dentistico</h3>
+              <p class="insight-copy">Sezione editoriale in stile mobile, con grande immagine di apertura, titolo forte e testo introduttivo. Perfetta per articoli, news o consigli ai pazienti.</p>
+            </div>
+          </article>
+
+          <div class="mini-insights">
+            <article class="mini-card">
+              <img src="https://cdn.prod.website-files.com/662e5390115777703fa6e8e9/663b4ca2ca7a8e7327cc47b9_pexels-tara-winstead-7723599%20copy.webp" alt="News" />
+              <div class="text">
+                <div class="kicker">News</div>
+                <h4>Il mercato dentale</h4>
+              </div>
+            </article>
+
+            <article class="mini-card">
+              <img src="https://cdn.prod.website-files.com/662e5390115777703fa6e8e9/663a880d5f3e7d109768a533_Woman%20Laughing%209.webp" alt="Dentist" />
+              <div class="text">
+                <div class="kicker">Dentista</div>
+                <h4>Un sorriso sano</h4>
+              </div>
+            </article>
+          </div>
+
+          <a class="btn btn-dark spacer-cta" href="#book">Vedi insights ↗</a>
+        </div>
+      </section>
+
+      <section class="section" id="faq">
+        <div class="eyebrow">FAQ</div>
+        <h2 class="section-title">Hai domande?</h2>
+
+        <div class="faq-box">
+          <div class="faq-item open">
+            <button class="faq-question" type="button">
+              <span>Cosa aspettarsi alla prima visita?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Durante la prima visita viene svolta una valutazione iniziale con raccolta delle informazioni utili e definizione del percorso più adatto.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question" type="button">
+              <span>Ogni quanto fare un controllo?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              In genere si consiglia un controllo periodico. La frequenza dipende dalla situazione clinica e dagli obiettivi del paziente.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question" type="button">
+              <span>Quali opzioni di pagamento sono disponibili?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Qui inserirai i dettagli reali dello studio. La struttura è già pronta per accogliere i testi definitivi.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question" type="button">
+              <span>Si possono fare trattamenti in gravidanza?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Questa risposta è un placeholder. Potrai sostituirla con il testo corretto e approvato dallo studio.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question" type="button">
+              <span>Che tecnologie usate nello studio?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              La sezione è pensata per una lista FAQ in stile accordion, coerente con il sito di riferimento.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section book-wrap" id="book">
+        <div class="book-image">
+          <img src="https://cdn.prod.website-files.com/662e5390115777703fa6e8da/66392fef52120ff7bd92275e_Happy%20Woman%20copy.webp" alt="Prenotazione" />
+        </div>
+        <div class="book-panel">
+          <h2 class="book-title">Prenota online</h2>
+          <form class="book-form">
+            <input class="field" type="text" placeholder="Nome" />
+            <input class="field" type="email" placeholder="E-mail" />
+            <input class="field" type="tel" placeholder="Telefono" />
+            <input class="field" type="text" placeholder="Data" />
+            <input class="field" type="text" placeholder="Orario" />
+            <button class="book-submit" type="button">Prenota una visita</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="section newsletter">
+        <h3>Iscriviti alla newsletter</h3>
+        <div class="newsletter-row">
+          <input type="email" placeholder="E-mail" />
+          <button type="button">Iscriviti</button>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div class="footer-box">
+          <div class="footer-col">
+            <h4>Studio Dentistico Menini</h4>
+            <p>Telefono</p>
+            <a href="tel:+390000000000">+39 000 0000000</a>
+            <p>Mail</p>
+            <a href="mailto:info@studiodentisticomenini.it">info@studiodentisticomenini.it</a>
+          </div>
+
+          <div class="footer-col">
+            <h4>Pagine</h4>
+            <a href="#top">Home</a>
+            <a href="#services">Servizi</a>
+            <a href="#team">Team</a>
+            <a href="#insights">Approfondimenti</a>
+            <a href="#book">Contatti</a>
+          </div>
+
+          <div class="footer-col">
+            <h4>Utility</h4>
+            <a href="#">Privacy</a>
+            <a href="#">Cookie</a>
+            <a href="#">Note legali</a>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <div>© Studio Dentistico Menini</div>
+          <div>Versione mobile ispirata al layout di Dr. Marc</div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    const menuToggle = document.getElementById('menuToggle');
+    const mobileMenu = document.getElementById('mobileMenu');
+
+    menuToggle.addEventListener('click', () => {
+      mobileMenu.classList.toggle('open');
+    });
+
+    document.querySelectorAll('.menu-panel a').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.remove('open'));
+    });
+
+    document.querySelectorAll('.faq-question').forEach(button => {
+      button.addEventListener('click', () => {
+        const item = button.parentElement;
+        const box = item.parentElement;
+        box.querySelectorAll('.faq-item').forEach(el => {
+          if(el !== item) el.classList.remove('open');
+        });
+        item.classList.toggle('open');
+      });
+    });
+  </script>
+</body>
+</html>
