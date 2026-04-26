@@ -32,17 +32,6 @@ const DESKTOP_FAQ_ITEMS: readonly DesktopFaqItem[] = [
   },
 ];
 
-const SERVICE_CARD_IMAGES: readonly string[] = [
-  '/images/generated/services/service-01.webp',
-  '/images/generated/services/service-02.webp',
-  '/images/generated/services/service-03.webp',
-  '/images/generated/services/service-04.webp',
-  '/images/generated/services/service-05.webp',
-  '/images/generated/services/service-06.webp',
-  '/images/generated/services/service-07.webp',
-  '/images/generated/services/service-08.webp',
-];
-
 type ClinicCollageItem = {
   readonly src: string;
   readonly alt: string;
@@ -69,30 +58,28 @@ type ValuePanel = {
 
 const CLINIC_COLLAGE_ITEMS: readonly ClinicCollageItem[] = [
   {
-    src: '/images/generated/clinic/clinic-01.webp',
+    src: '/images/studio/1.jpeg',
     alt: 'Reception clinica',
   },
   {
-    src: '/images/generated/clinic/clinic-02.webp',
+    src: '/images/studio/2.jpeg',
     alt: 'Area operativa',
-    objectPosition: 'right center',
   },
   {
-    src: '/images/generated/clinic/clinic-03.webp',
+    src: '/images/studio/3.jpeg',
     alt: 'Sala trattamenti',
   },
   {
-    src: '/images/generated/clinic/clinic-04.webp',
+    src: '/images/studio/16.png',
     alt: 'Dettaglio strumenti',
   },
   {
-    src: '/images/generated/clinic/clinic-05.webp',
+    src: '/images/studio/14.png',
     alt: 'Paziente in studio',
   },
   {
-    src: '/images/generated/clinic/clinic-06.webp',
+    src: '/images/studio/9.png',
     alt: 'Team clinico',
-    objectPosition: 'center top',
   },
 ];
 
@@ -100,7 +87,6 @@ const GOOGLE_MAPS_URL =
   'https://maps.google.com/maps?vet=10CAAQoqAOahcKEwjInP2_nfyTAxUAAAAAHQAAAAAQCA..i&rlz=1C5CHFA_enIT1188IT1188&pvq=CgsvZy8xdGs4bWY3MCIbChVzdHVkaW8gbWVuaW5pIGJlbGx1bm8QAhgD&lqi=ChVzdHVkaW8gbWVuaW5pIGJlbGx1bm9I4OmmlOaAgIAIWisQABABEAIYARgCIhVzdHVkaW8gbWVuaW5pIGJlbGx1bm8qCAgCEAAQARACkgEHZGVudGlzdA&fvr=1&cs=0&um=1&ie=UTF-8&fb=1&gl=it&sa=X&ftid=0x477907aa56eff2ad:0xae3ee2b007e87a2b';
 const GOOGLE_MAPS_EMBED_URL =
   'https://www.google.com/maps?q=Studio+Dentistico+Menini+Belluno&output=embed';
-
 const BEFORE_AFTER_CASES: readonly {
   readonly caption: string;
   readonly layout: BeforeAfterItem['layout'];
@@ -182,6 +168,7 @@ type ServiceCardItem = {
   readonly title: string;
   readonly shortDescription: string;
   readonly modalDescription: string;
+  readonly imageSrc: string;
 };
 
 const SERVICE_CARD_ITEMS: readonly ServiceCardItem[] = [
@@ -191,6 +178,7 @@ const SERVICE_CARD_ITEMS: readonly ServiceCardItem[] = [
     shortDescription: 'Faccette personalizzate per un sorriso armonioso e naturale.',
     modalDescription:
       'Progettiamo faccette su misura per migliorare forma, proporzioni e luminosita` del sorriso mantenendo un risultato naturale. Il trattamento viene pianificato con simulazione estetica e controllo preciso delle finiture.',
+    imageSrc: '/images/servizi/faccette.webp',
   },
   {
     id: 'sbiancamento-dentale',
@@ -198,6 +186,7 @@ const SERVICE_CARD_ITEMS: readonly ServiceCardItem[] = [
     shortDescription: 'Valorizza il tuo sorriso con trattamenti sbiancanti efficaci.',
     modalDescription:
       'Utilizziamo protocolli professionali in studio e, quando necessario, supporto domiciliare personalizzato. L obiettivo e` schiarire in sicurezza preservando comfort, sensibilita` e uniformita` cromatica.',
+    imageSrc: '/images/servizi/sbiancamento.png',
   },
   {
     id: 'corone-dentali',
@@ -205,6 +194,7 @@ const SERVICE_CARD_ITEMS: readonly ServiceCardItem[] = [
     shortDescription: 'Capsule resistenti per ripristinare estetica e funzionalita` dei denti.',
     modalDescription:
       'Le corone vengono realizzate con materiali ad alta resa estetica e funzionale per proteggere denti compromessi. Ogni restauro e` calibrato su occlusione, stabilita` e armonia del sorriso.',
+    imageSrc: '/images/servizi/corone.png',
   },
   {
     id: 'impianti-dentali',
@@ -212,6 +202,7 @@ const SERVICE_CARD_ITEMS: readonly ServiceCardItem[] = [
     shortDescription: 'Soluzione stabile per sostituire i denti mancanti e migliorare il sorriso.',
     modalDescription:
       'Proponiamo percorsi implantari personalizzati per ripristinare funzione masticatoria ed estetica. Dalla pianificazione chirurgica alla protesi finale, ogni fase segue criteri clinici rigorosi e controlli periodici.',
+    imageSrc: '/images/servizi/impianti.jpg',
   },
 ];
 
@@ -222,43 +213,37 @@ type ModalPayload = {
   readonly images: readonly string[];
 };
 
-function getHashedIndex(value: string, modulo: number): number {
-  let hash = 0;
-  for (let i = 0; i < value.length; i += 1) {
-    hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
+const STUDIO_MODAL_IMAGES: readonly string[] = [
+  '/images/studio/1.jpeg',
+  '/images/studio/2.jpeg',
+  '/images/studio/3.jpeg',
+  '/images/studio/4.jpeg',
+  '/images/studio/5.jpeg',
+  '/images/studio/6.jpeg',
+  '/images/studio/7.jpeg',
+  '/images/studio/8.png',
+  '/images/studio/9.png',
+  '/images/studio/10.png',
+  '/images/studio/11.png',
+  '/images/studio/12.png',
+  '/images/studio/13.png',
+  '/images/studio/14.png',
+  '/images/studio/15.png',
+  '/images/studio/16.png',
+  '/images/studio/17.jpeg',
+];
+
+function getModalImages(_seedText: string): readonly string[] {
+  const shuffled = [...STUDIO_MODAL_IMAGES];
+
+  for (let i = shuffled.length - 1; i > 0; i -= 1) {
+    const randomIndex = Math.floor(Math.random() * (i + 1));
+    const temporary = shuffled[i];
+    shuffled[i] = shuffled[randomIndex];
+    shuffled[randomIndex] = temporary;
   }
-  return hash % modulo;
-}
 
-function getModalImages(seedText: string): readonly string[] {
-  const galleries: readonly (readonly string[])[] = [
-    [
-      '/images/generated/services/service-01.webp',
-      '/images/generated/services/service-02.webp',
-      '/images/generated/services/service-03.webp',
-      '/images/generated/services/service-04.webp',
-      '/images/generated/services/service-05.webp',
-      '/images/generated/services/service-06.webp',
-    ],
-    [
-      '/images/generated/clinic/clinic-01.webp',
-      '/images/generated/clinic/clinic-02.webp',
-      '/images/generated/clinic/clinic-03.webp',
-      '/images/generated/clinic/clinic-04.webp',
-      '/images/generated/clinic/clinic-05.webp',
-      '/images/generated/clinic/clinic-06.webp',
-    ],
-    [
-      '/images/generated/values/value-01.webp',
-      '/images/generated/values/value-02.webp',
-      '/images/generated/values/value-03.webp',
-      '/images/generated/before-after/case-01-before.webp',
-      '/images/generated/before-after/case-01-after.webp',
-      '/images/generated/before-after/case-02-after.webp',
-    ],
-  ];
-
-  return galleries[getHashedIndex(seedText, galleries.length)];
+  return shuffled.slice(0, 6);
 }
 
 const DESKTOP_CASE_INFO_INDEX_BY_ITEM = new Map<number, number>([
@@ -283,7 +268,7 @@ const VALUE_PANELS: readonly ValuePanel[] = [
   {
     className: 'value-panel-feature-photo',
     kind: 'photo',
-    imageSrc: '/images/generated/values/value-01.webp',
+    imageSrc: '/images/studio/10.png',
     imageAlt: 'Paziente sorridente nello studio',
     imagePosition: 'center center',
   },
@@ -298,7 +283,7 @@ const VALUE_PANELS: readonly ValuePanel[] = [
   {
     className: 'value-panel-photo-a',
     kind: 'photo',
-    imageSrc: '/images/generated/values/value-02.webp',
+    imageSrc: '/images/studio/14.png',
     imageAlt: 'Strumenti odontoiatrici',
     imagePosition: 'center center',
   },
@@ -313,7 +298,7 @@ const VALUE_PANELS: readonly ValuePanel[] = [
   {
     className: 'value-panel-photo-b',
     kind: 'photo',
-    imageSrc: '/images/generated/values/value-03.webp',
+    imageSrc: '/images/studio/15.png',
     imageAlt: 'Paziente in consulto',
     imagePosition: 'center center',
   },
@@ -327,15 +312,12 @@ const VALUE_PANELS: readonly ValuePanel[] = [
   },
 ];
 
-function getServiceCardImage(cardIndex: number, frame: number): string {
-  return SERVICE_CARD_IMAGES[(frame + cardIndex * 2) % SERVICE_CARD_IMAGES.length];
-}
-
 export default function DesktopSite() {
   const [faqOpenIndex, setFaqOpenIndex] = useState<number | null>(0);
-  const [serviceImageFrame, setServiceImageFrame] = useState(0);
   const [activeModal, setActiveModal] = useState<ModalPayload | null>(null);
   const casesGridRef = useRef<HTMLDivElement | null>(null);
+  const contactsSectionRef = useRef<HTMLElement | null>(null);
+  const contactsImageRef = useRef<HTMLImageElement | null>(null);
   const isMobileCasesLayout = useSyncExternalStore(
     subscribeMobileCasesMQ,
     getMobileCasesSnapshot,
@@ -343,11 +325,55 @@ export default function DesktopSite() {
   );
 
   useEffect(() => {
-    const intervalId = window.setInterval(() => {
-      setServiceImageFrame((prev) => prev + 1);
-    }, 3000);
+    const section = contactsSectionRef.current;
+    const image = contactsImageRef.current;
+    if (!section || !image) {
+      return;
+    }
 
-    return () => window.clearInterval(intervalId);
+    const desktopQuery = window.matchMedia('(min-width: 992px)');
+    let frameId = 0;
+
+    const updateParallax = () => {
+      frameId = 0;
+      if (!desktopQuery.matches) {
+        image.style.transform = '';
+        image.style.willChange = '';
+        return;
+      }
+
+      const rect = section.getBoundingClientRect();
+      const viewportHeight = window.innerHeight;
+      const progress = (viewportHeight - rect.top) / (viewportHeight + rect.height);
+      const clampedProgress = Math.min(1, Math.max(0, progress));
+      const translateY = -11 + clampedProgress * 8;
+
+      image.style.willChange = 'transform';
+      image.style.transform = `translate3d(0, ${translateY.toFixed(3)}%, 0) scale3d(1.1, 1.1, 1)`;
+    };
+
+    const queueParallaxUpdate = () => {
+      if (frameId !== 0) {
+        return;
+      }
+      frameId = window.requestAnimationFrame(updateParallax);
+    };
+
+    queueParallaxUpdate();
+    window.addEventListener('scroll', queueParallaxUpdate, { passive: true });
+    window.addEventListener('resize', queueParallaxUpdate);
+    desktopQuery.addEventListener('change', queueParallaxUpdate);
+
+    return () => {
+      if (frameId !== 0) {
+        window.cancelAnimationFrame(frameId);
+      }
+      window.removeEventListener('scroll', queueParallaxUpdate);
+      window.removeEventListener('resize', queueParallaxUpdate);
+      desktopQuery.removeEventListener('change', queueParallaxUpdate);
+      image.style.transform = '';
+      image.style.willChange = '';
+    };
   }, []);
 
   useEffect(() => {
@@ -551,10 +577,18 @@ export default function DesktopSite() {
           <div className="container">
             <div className="nav">
               <a className="brand" href="#top" aria-label="Studio Dentistico Menini">
-                <span className="brand-logo-placeholder" aria-hidden="true">
-                  M
-                </span>
-                <span className="brand-name">Studio Dentistico Menini</span>
+                <img
+                  className="brand-logo"
+                  src="/images/brand-identity/logo-svg-but-with-black-circle-color.svg"
+                  alt=""
+                  aria-hidden="true"
+                />
+                <img
+                  className="brand-wordmark"
+                  src="/images/brand-identity/studio-menini-scritta.png"
+                  alt=""
+                  aria-hidden="true"
+                />
               </a>
               <nav className="center-nav">
                 <a href="#services">Servizi</a>
@@ -579,9 +613,7 @@ export default function DesktopSite() {
                   <br />
                   CURA DEL
                   <br />
-                  TUO
-                  <br />
-                  SORRISO
+                  TUO SORRISO
                 </h1>
                 <p className="hero-copy">
                   Il nostro team esperto offre una gamma completa di servizi in un ambiente accogliente, per
@@ -624,10 +656,7 @@ export default function DesktopSite() {
                   className={`service-card service-card-photo service-card-${index + 1} service-card-clickable reveal-on-scroll`}
                   style={{
                     ...staggerStyle,
-                    backgroundImage: `linear-gradient(180deg, rgba(14,18,25,.32) 0%, rgba(14,18,25,.62) 100%), url(${getServiceCardImage(
-                      index,
-                      serviceImageFrame,
-                    )})`,
+                    backgroundImage: `linear-gradient(180deg, rgba(14,18,25,.32) 0%, rgba(14,18,25,.62) 100%), url(${service.imageSrc})`,
                   }}
                   onClick={() =>
                     openModal({
@@ -665,7 +694,7 @@ export default function DesktopSite() {
               style={{ ['--stagger' as string]: '360ms' } as CSSProperties}
             >
               <img
-                src="/images/generated/hero/services-main.webp"
+                src="/images/studio/3.jpeg"
                 alt="Servizi"
               />
               <span className="service-image-arrow">↗</span>
@@ -865,11 +894,12 @@ export default function DesktopSite() {
           </div>
         </section>
 
-        <section className="book-wrap" id="contacts">
+        <section className="book-wrap" id="contacts" ref={contactsSectionRef}>
           <div className="container">
             <div className="book-image">
               <img
-                src="/images/generated/contacts/cover.webp"
+                ref={contactsImageRef}
+                src="/images/studio/5.jpeg"
                 alt="Contatti studio"
               />
             </div>

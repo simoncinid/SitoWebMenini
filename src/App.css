@@ -1,9 +1,10 @@
 :root{
+  --studio-gray:#A4A5A5;
   --bg:#eef5fb;
   --card:#f3f8fc;
   --text:#1d2e3f;
-  --muted:#607487;
-  --line:#ceddeb;
+  --muted:var(--studio-gray);
+  --line:var(--studio-gray);
   --blue:#5b8ab1;
   --white:#ffffff;
   --radius:22px;

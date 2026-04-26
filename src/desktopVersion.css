@@ -5,12 +5,13 @@ body:has(.desktop-root){
 
 /* Contenitore desktop: variabili e stili base senza sovrascrivere :root/body del layout mobile */
 .desktop-root{
+  --studio-gray:#A4A5A5;
   --bg:#eef5fb;
   --page:#dce9f4;
   --card:#f3f8fc;
   --text:#1d2e3f;
-  --muted:#607487;
-  --line:#ceddeb;
+  --muted:var(--studio-gray);
+  --line:var(--studio-gray);
   --blue:#5b8ab1;
   --white:#fff;
   --radius:18px;
@@ -66,21 +67,19 @@ html{scroll-behavior:smooth}
   white-space:nowrap;
   display:inline-flex;
   align-items:center;
-  gap:10px;
+  gap:12px;
   color:var(--text);
 }
-.desktop-root .brand-logo-placeholder{
-  width:34px;
-  height:34px;
-  border-radius:999px;
-  background:var(--text);
-  color:#fff;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  font-size:18px;
-  font-weight:700;
-  line-height:1;
+.desktop-root .brand-logo{
+  width:36px;
+  height:36px;
+  flex:0 0 auto;
+}
+.desktop-root .brand-wordmark{
+  height:40px;
+  width:auto;
+  max-width:280px;
+  object-fit:contain;
 }
 .desktop-root .brand-name{
   display:inline;
@@ -164,11 +163,11 @@ html{scroll-behavior:smooth}
 }
 .desktop-root .hero-title{
   margin:0 0 18px;
-  font-size:68px;
-  line-height:.95;
+  font-size:6.5vw;
+  line-height:1.1;
   letter-spacing:-.035em;
   text-transform:uppercase;
-  font-weight:500;
+  font-weight:600;
   color:var(--text);
 }
 .desktop-root .hero-copy{
@@ -228,12 +227,12 @@ html{scroll-behavior:smooth}
 .desktop-root .offers-layout{
   display:grid;
   grid-template-columns:repeat(4, minmax(0, 1fr));
-  grid-auto-rows:minmax(232px, auto);
+  grid-auto-rows:232px;
   gap:12px;
 }
 .desktop-root .offers-intro{
   grid-column:1 / span 2;
-  grid-row:1;
+  grid-row:1 / span 2;
   padding:58px 34px 20px;
 }
 .desktop-root .offers-eyebrow{
@@ -261,7 +260,8 @@ html{scroll-behavior:smooth}
   text-wrap:balance;
 }
 .desktop-root .service-card{
-  min-height:232px;
+  min-height:0;
+  height:100%;
   border-radius:8px;
   background:#ddeaf4;
   padding:26px 22px 20px;
@@ -331,7 +331,8 @@ html{scroll-behavior:smooth}
 .desktop-root .service-image-main{
   grid-column:3 / span 2;
   grid-row:2;
-  min-height:232px;
+  min-height:0;
+  height:100%;
   border-radius:8px;
   overflow:hidden;
   position:relative;
@@ -367,7 +368,7 @@ html{scroll-behavior:smooth}
   margin-top:26px;
   display:grid;
   grid-template-columns:repeat(12, minmax(0, 1fr));
-  grid-template-rows:repeat(2, minmax(176px, 1fr));
+  grid-template-rows:repeat(2, 318px);
   gap:16px;
 }
 .clinic-photo{
@@ -391,14 +392,13 @@ html{scroll-behavior:smooth}
 .clinic-photo-6{grid-column:10 / span 3; grid-row:2}
 .clinic-map-card{
   background:#dce9f4;
-  display:flex;
-  flex-direction:column;
-  gap:14px;
-  padding:14px;
+  display:grid;
+  grid-template-rows:1fr auto;
+  gap:8px;
+  padding:8px;
 }
 .clinic-map-embed-wrap{
-  flex:1 1 auto;
-  min-height:290px;
+  min-height:0;
   border-radius:14px;
   overflow:hidden;
   background:#cfdfea;
@@ -413,21 +413,21 @@ html{scroll-behavior:smooth}
   display:flex;
   flex-direction:column;
   align-items:center;
-  gap:12px;
+  gap:8px;
   text-align:center;
 }
 .clinic-map-address{
   margin:0;
   color:#2f5069;
-  font-size:15px;
-  line-height:1.4;
+  font-size:12px;
+  line-height:1.28;
   font-weight:600;
   text-align:center;
 }
 .desktop-root .clinic-map-cta{
-  min-height:54px;
-  padding:0 28px;
-  font-size:14px;
+  min-height:36px;
+  padding:0 16px;
+  font-size:12px;
   font-weight:700;
   align-self:center;
 }
@@ -748,6 +748,8 @@ html{scroll-behavior:smooth}
   height:100%;
   object-fit:cover;
   object-position:center 40%;
+  transform:translate3d(0, -7%, 0) scale3d(1.1, 1.1, 1);
+  transform-origin:center;
 }
 .book-panel{
   background:var(--blue);
@@ -1063,8 +1065,22 @@ html{scroll-behavior:smooth}
   grid-row:3;
 }
 
+@media (min-width: 981px){
+  .desktop-root .hero-content{
+    width:min(62%, 780px);
+  }
+  .desktop-root .hero-title{
+    white-space:nowrap;
+  }
+}
+
+@media (min-width: 1440px){
+  .desktop-root .hero-title{
+    font-size:6.8rem;
+  }
+}
+
 @media (max-width: 1180px){
-  .desktop-root .hero-title{font-size:62px}
   .desktop-root .hero-copy{font-size:15px}
   .value-note h3{font-size:34px}
   .value-note p{font-size:15px}
@@ -1327,10 +1343,12 @@ html{scroll-behavior:smooth}
     font-size:0;
     letter-spacing:0;
   }
-  .desktop-root .brand-logo-placeholder{
+  .desktop-root .brand-logo{
     width:30px;
     height:30px;
-    font-size:16px;
+  }
+  .desktop-root .brand-wordmark{
+    display:none;
   }
   .desktop-root .brand-name{
     display:none;
