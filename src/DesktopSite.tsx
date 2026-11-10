@@ -870,6 +870,21 @@ export default function DesktopSite() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
+  const enterPatientDemoMode = () => {
+    setPatientAuthError('');
+    setPatientIdentifierError('');
+    setPatientSecretError('');
+    setPatientAppointments(copyAppointments());
+    setChatMessages(copyChatMessages());
+    setPatientActivity(copyPatientActivity());
+    setIsPatientDemo(true);
+    setPatientIdentifier('demo');
+    setPatientSecret('');
+    setSiteView('private-dashboard');
+    setPrivateAreaTab('dashboard');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
   const handlePatientLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const normalizedIdentifier = patientIdentifier.trim();
@@ -893,24 +908,22 @@ export default function DesktopSite() {
       return;
     }
 
+    // Compatibilità locale: demo/demo apre ancora i dati fittizi.
+    if (normalizedIdentifier.toLowerCase() === 'demo' && patientSecret === 'demo') {
+      enterPatientDemoMode();
+      return;
+    }
+
     setPatientAuthError('');
     setIsPatientAuthPending(true);
 
     try {
-      const isDevelopmentPreview = import.meta.env.DEV && normalizedIdentifier.toLowerCase() === 'demo' && patientSecret === 'demo';
-      if (isDevelopmentPreview) {
-        setPatientAppointments(copyAppointments());
-        setChatMessages(copyChatMessages());
-        setPatientActivity(copyPatientActivity());
-        setIsPatientDemo(true);
-      } else {
-        await loginPatient(normalizedIdentifier, patientSecret);
-        await getPatientPortal();
-        setPatientAppointments([]);
-        setChatMessages([]);
-        setPatientActivity([]);
-        setIsPatientDemo(false);
-      }
+      await loginPatient(normalizedIdentifier, patientSecret);
+      await getPatientPortal();
+      setPatientAppointments([]);
+      setChatMessages([]);
+      setPatientActivity([]);
+      setIsPatientDemo(false);
 
       setPatientIdentifier(normalizedIdentifier);
       setPatientSecret('');
@@ -1952,7 +1965,18 @@ export default function DesktopSite() {
                             {isPatientAuthPending ? 'Accesso in corso…' : 'Login'}
                           </button>
 
-                          <p className="patient-auth-assist">Problemi di accesso? Contatta la segreteria.</p>
+                          <button
+                            type="button"
+                            className="btn patient-auth-demo"
+                            onClick={enterPatientDemoMode}
+                            disabled={isPatientAuthPending}
+                          >
+                            Accedi con dati demo
+                          </button>
+
+                          <p className="patient-auth-assist">
+                            I dati demo sono fittizi e non clinici. Problemi di accesso? Contatta la segreteria.
+                          </p>
                         </form>
                       </article>
                     </div>
@@ -1965,7 +1989,7 @@ export default function DesktopSite() {
                   <section className="patient-dashboard-hero" id="patient-home">
                     <div className="container patient-dashboard-hero-grid">
                       <article className="patient-dashboard-card reveal-on-scroll">
-                        <p className="offers-eyebrow">Area paziente attiva</p>
+                        <p className="offers-eyebrow">{isPatientDemo ? 'Anteprima con dati demo' : 'Area paziente attiva'}</p>
                         <h1 className="offers-title patient-dashboard-title">
                           <span className="patient-dashboard-title-line patient-dashboard-title-lead">Benvenuto nella tua</span>
                           <span className="patient-dashboard-title-line patient-dashboard-title-accent">area riservata</span>
