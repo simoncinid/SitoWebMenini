@@ -1,0 +1,2471 @@
+/* Override per tablet e mobile.
+   Va importato DOPO desktopVersion.css.
+   Sopra queste larghezze non si applica: il desktop resta quello del file desktop. */
+
+/* Mobile: evita che le etichette complete e compatte delle CTA vengano mostrate insieme. */
+@media (max-width: 1180px){
+  .desktop-root .nav-label-full,
+  .desktop-root .patient-nav-label-full{
+    display:none !important;
+  }
+  .desktop-root .nav-label-compact,
+  .desktop-root .patient-nav-label-compact{
+    display:inline !important;
+  }
+  .desktop-root.private-login-view .center-nav.patient-top-nav{
+    display:none !important;
+  }
+}
+
+/* Login mobile: la sezione grigia occupa il 70%, senza logo né testi su più righe. */
+@media (max-width: 768px){
+  .desktop-root.private-login-view .patient-auth-shell{
+    grid-template-rows:minmax(0, 30%) minmax(0, 70%) !important;
+  }
+  .desktop-root.private-login-view .patient-auth-logo{
+    display:none !important;
+  }
+  .desktop-root.private-login-view .patient-auth-panel-copy{
+    display:block !important;
+    white-space:nowrap !important;
+    font-size:11px !important;
+    line-height:1.2 !important;
+  }
+}
+
+@media (max-width: 1180px){
+  .desktop-root .hero-copy{font-size:15px}
+  .value-note h3{font-size:34px}
+  .value-note p{font-size:15px}
+  .value-panel-feature-text h3{font-size:46px}
+  .book-wrap .container{
+    width:min(calc(100% - 96px), var(--container));
+  }
+  .book-image{
+    min-height:270px;
+  }
+  .book-panel{
+    padding:22px 30px;
+    grid-template-columns:minmax(220px, .86fr) minmax(0, 1.14fr);
+    gap:30px;
+    min-height:250px;
+  }
+  .book-title{
+    font-size:176px;
+  }
+  .contact-copy{
+    font-size:16px;
+  }
+  .contact-pill{
+    min-height:40px;
+    padding:6px 12px;
+  }
+  .contact-pill:last-child{
+    min-height:44px;
+  }
+  .contact-pill-value{
+    font-size:14px;
+  }
+  .contact-cta{
+    min-width:0;
+  }
+  .desktop-root .offers-title{font-size:60px}
+  .desktop-root .offers-copy{
+    font-size:16px;
+    line-height:1.42;
+  }
+  .desktop-root .service-card h3{
+    font-size:33px;
+    line-height:1;
+  }
+  .desktop-root .service-card p{
+    font-size:20px;
+    line-height:1.26;
+  }
+  .desktop-root .title-xl{font-size:52px}
+  .site-modal-title{font-size:52px}
+}
+
+@media (max-width: 980px){
+  .patient-auth-wrap{
+    min-height:0;
+    padding:10px 0;
+  }
+  .book-wrap .container{
+    width:min(calc(100% - 56px), var(--container));
+  }
+  .patient-login-layout,
+  .patient-auth-shell,
+  .patient-support-grid,
+  .patient-dashboard-hero-grid,
+  .patient-panel-grid,
+  .patient-documents-layout,
+  .patient-actions-grid,
+  .patient-filter-row{
+    grid-template-columns:1fr;
+  }
+  /* Promemoria WA: .patient-whatsapp-row{ grid-template-columns:1fr; } */
+  .patient-workspace-panel,
+  .patient-kpi-card,
+  .patient-panel-card,
+  .patient-document-card,
+  /* .patient-whatsapp-controls,
+  .patient-whatsapp-table, */
+  .patient-appointment-card,
+  .patient-care-step,
+  .patient-action-card,
+  .patient-support-card{
+    min-height:0;
+  }
+  .patient-dashboard-card,
+  .patient-entry-card,
+  .patient-login-card,
+  .patient-auth-panel{
+    padding:24px 20px;
+  }
+  .patient-auth-shell{
+    min-height:0;
+    height:auto;
+    max-height:none;
+  }
+  .patient-auth-side{
+    padding:38px 22px 30px;
+    gap:12px;
+  }
+  .patient-auth-title{
+    font-size:52px;
+  }
+  .patient-auth-copy{
+    font-size:18px;
+  }
+  .patient-auth-panel{
+    margin:0;
+    border-radius:0;
+    border-left:none;
+    border-right:none;
+    border-bottom:none;
+  }
+  .patient-auth-panel-title{
+    font-size:46px;
+  }
+  .patient-auth-panel-copy{
+    font-size:16px;
+  }
+  .patient-auth-beam-set{
+    width:min(250px, 58%);
+  }
+  .desktop-root.private-login-view .topbar{
+    padding:4px 0 0;
+  }
+  .desktop-root.private-login-view .patient-auth-wrap{
+    flex:1 1 auto;
+    min-height:0;
+    display:flex;
+    padding:0;
+  }
+  .desktop-root.private-login-view .patient-auth-wrap > .container{
+    display:flex;
+    flex:1 1 auto;
+    min-height:0;
+    width:100%;
+    max-width:none;
+  }
+  .desktop-root.private-login-view .patient-auth-shell{
+    flex:1 1 auto;
+    width:100%;
+    height:100%;
+    max-height:100%;
+    min-height:0;
+    display:grid;
+    grid-template-columns:1fr;
+    grid-template-rows:minmax(0, 1fr) auto;
+    overflow:hidden;
+    border-radius:0;
+    border-left:none;
+    border-right:none;
+    border-bottom:none;
+    box-shadow:none;
+  }
+  .desktop-root.private-login-view .patient-auth-side{
+    padding:22px 20px 18px;
+    gap:10px;
+    min-height:0;
+    justify-content:flex-start;
+  }
+  .desktop-root.private-login-view .patient-auth-title{
+    margin-top:auto;
+    font-size:clamp(28px, 5vw, 40px);
+  }
+  .desktop-root.private-login-view .patient-auth-copy{
+    font-size:14px;
+    line-height:1.35;
+  }
+  .desktop-root.private-login-view .patient-auth-panel{
+    padding:18px 20px 16px;
+    min-height:0;
+    justify-content:flex-start;
+    background:#e9edf2;
+  }
+  .desktop-root.private-login-view .patient-auth-panel-title{
+    font-size:clamp(28px, 4.5vw, 36px);
+  }
+  .desktop-root.private-login-view .patient-auth-shell.reveal-on-scroll{
+    opacity:1;
+    transform:none;
+    filter:none;
+  }
+  .patient-main-dashboard{
+    height:auto;
+    max-height:none;
+    overflow:visible;
+    display:block;
+  }
+  .patient-panel-card h3,
+  .patient-feature-content h3,
+  .patient-document-card h3,
+  .patient-care-step h3,
+  .patient-appointment-head h3,
+  .patient-action-card h3{
+    font-size:30px;
+  }
+  .patient-kpi-card strong{
+    font-size:28px;
+  }
+  .patient-feature-content .btn{
+    font-size:13px;
+    min-height:36px;
+    padding:0 12px;
+  }
+  /* Promemoria WA:
+  .patient-whatsapp-row{
+    gap:8px;
+    align-items:flex-start;
+  }
+  */
+  .patient-workspace-panel{
+    padding:14px;
+  }
+  .patient-chat-thread{
+    min-height:0;
+  }
+  .patient-chat-message{
+    max-width:min(76%, 560px);
+  }
+  .desktop-root .center-nav{display:none}
+  .desktop-root .center-nav.patient-top-nav{
+    display:flex;
+    justify-content:flex-start;
+    gap:10px;
+    overflow-x:auto;
+  }
+  .desktop-root .nav{grid-template-columns:1fr auto}
+  .desktop-root .brand{font-size:16px}
+  .desktop-root .offers-layout{
+    grid-template-columns:1fr 1fr;
+    grid-auto-rows:auto;
+  }
+  .desktop-root .offers-intro{
+    grid-column:1 / -1;
+    grid-row:auto;
+    padding:28px 8px 12px;
+  }
+  .desktop-root .service-card-1,
+  .desktop-root .service-card-2,
+  .desktop-root .service-card-3,
+  .desktop-root .service-card-4{
+    grid-column:auto;
+    grid-row:auto;
+  }
+  .desktop-root .service-image-main{
+    grid-column:1 / -1;
+    grid-row:auto;
+    min-height:280px;
+  }
+  .clinic-collage{
+    grid-template-columns:1fr 1fr;
+    grid-template-rows:auto;
+  }
+  .clinic-photo{
+    grid-column:auto !important;
+    grid-row:auto !important;
+    min-height:220px;
+  }
+  .clinic-photo-2{
+    min-height:320px;
+  }
+  .clinic-photo-1{order:1}
+  .clinic-photo-4{order:2}
+  .clinic-photo-3{order:3}
+  .clinic-photo-2{order:4}
+  .clinic-photo-5{order:5}
+  .clinic-photo-6{order:6}
+  .clinic-map-card{
+    padding:12px;
+    gap:10px;
+  }
+  .clinic-map-embed-wrap{
+    min-height:200px;
+  }
+  .clinic-map-address{
+    font-size:14px;
+  }
+  .desktop-root .clinic-map-cta{
+    min-height:46px;
+    min-width:172px;
+    padding:0 20px;
+    font-size:13px;
+  }
+  .cases-canvas{
+    border-radius:24px;
+    padding:16px;
+  }
+  .cases-grid{
+    grid-template-columns:1fr 1fr;
+    grid-auto-rows:minmax(200px, auto);
+  }
+  .case-card,
+  .case-card-large,
+  .case-card-wide,
+  .case-card-tall,
+  .case-card-regular{
+    grid-column:auto;
+    grid-row:auto;
+  }
+  .values-editorial-grid{
+    grid-template-columns:1fr 1fr;
+    grid-template-rows:none;
+    grid-auto-rows:minmax(220px, auto);
+  }
+  .value-photo,
+  .value-note{
+    grid-column:auto !important;
+    grid-row:auto !important;
+  }
+  .value-panel-feature-photo,
+  .value-panel-feature-text{
+    grid-column:1 / -1 !important;
+  }
+  .book-image{
+    min-height:224px;
+  }
+  .book-panel{
+    grid-template-columns:1fr;
+    gap:20px;
+    min-height:auto;
+    padding:20px 20px 22px;
+  }
+  .book-title{
+    font-size:92px;
+    line-height:.92;
+  }
+  .contact-box{
+    gap:12px;
+  }
+  .contact-copy{
+    font-size:15px;
+  }
+  .contact-list{
+    grid-template-columns:1fr;
+    gap:10px;
+  }
+  .contact-pill,
+  .contact-pill:last-child{
+    grid-column:auto;
+    min-height:56px;
+  }
+  .contact-pill-value{
+    font-size:16px;
+  }
+  .contact-cta{
+    width:100%;
+    min-width:0;
+    display:inline-flex;
+    justify-content:center;
+    align-items:center;
+  }
+  .grid-two,
+  .book-panel,
+  .footer-top{grid-template-columns:1fr}
+  .footer-col{
+    align-items:center;
+    text-align:center;
+  }
+  /* Hero impilata: altezza controllata e foto agganciata alla card */
+  .desktop-root .hero-card{
+    min-height:0;
+    height:clamp(430px, 70vh, 560px);
+  }
+  .desktop-root .hero-image-wrap{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+  }
+  .desktop-root .hero-image{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:78% 36%;
+    transform:none;
+  }
+  .desktop-root .hero-content{
+    width:100%;
+    max-width:min(62%, 25rem);
+    padding:28px 24px 22px;
+  }
+  .desktop-root .hero-title{
+    font-size:clamp(36px,7.8vw,56px);
+    line-height:.92;
+    overflow-wrap:normal;
+    word-break:normal;
+    hyphens:none;
+  }
+  .title-xl{font-size:48px}
+  .site-modal{
+    border-radius:18px;
+    padding:28px 24px 24px;
+  }
+  .site-modal-title{
+    font-size:48px;
+  }
+  .site-modal-copy{
+    font-size:16px;
+  }
+  .site-modal-mosaic{
+    grid-template-rows:repeat(3, 62px);
+  }
+}
+
+@media (max-width: 768px){
+  .desktop-root .topbar .container{
+    width:min(calc(100% - 10px), var(--container));
+  }
+  .desktop-root .container{
+    width:min(calc(100% - 28px), var(--container));
+  }
+  .desktop-root .topbar{
+    padding:2px 0;
+  }
+  .desktop-root .nav{
+    display:grid;
+    grid-template-columns:auto 1fr auto;
+    align-items:center;
+    min-height:42px;
+    padding:0 10px;
+    border-radius:10px;
+    gap:8px;
+    background:#fff;
+    box-shadow:var(--shadow);
+    border:1px solid #d7e4ef;
+  }
+  .desktop-root .brand{
+    gap:0;
+    font-size:0;
+    letter-spacing:0;
+  }
+  .desktop-root .brand-logo{
+    width:30px;
+    height:30px;
+  }
+  .desktop-root .brand-wordmark{
+    display:none;
+  }
+  .desktop-root .brand-name{
+    display:none;
+  }
+  .desktop-root .center-nav{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:10px;
+    overflow-x:auto;
+    scrollbar-width:none;
+    font-size:11px;
+    color:var(--text);
+  }
+  .desktop-root .center-nav::-webkit-scrollbar{
+    display:none;
+  }
+  .desktop-root .center-nav a,
+  .desktop-root .center-nav button{
+    display:inline-block;
+    padding:0;
+    min-height:0;
+    border-radius:0;
+    background:none;
+    color:inherit;
+    font-size:11px;
+    font-weight:600;
+    white-space:nowrap;
+  }
+  .desktop-root .center-nav button{
+    border:none;
+    cursor:pointer;
+    font:inherit;
+  }
+  .patient-workspace-panel{
+    padding:12px;
+  }
+  .patient-login-layout,
+  .patient-auth-shell,
+  .patient-dashboard-hero-grid,
+  .patient-panel-grid,
+  .patient-documents-layout,
+  .patient-actions-grid,
+  .patient-chat-layout{
+    grid-template-columns:1fr;
+  }
+  .patient-main{
+    min-height:calc(100vh - 74px);
+  }
+  .patient-main-dashboard{
+    height:auto;
+    max-height:none;
+    overflow:visible;
+  }
+  .patient-main-chat{
+    height:auto;
+    max-height:none;
+    overflow:visible;
+  }
+  .patient-access-title,
+  .patient-login-title{
+    font-size:40px;
+  }
+  .patient-auth-wrap{
+    min-height:0;
+    padding:8px 0;
+  }
+  .patient-auth-shell{
+    border-radius:14px;
+    height:auto;
+    max-height:none;
+  }
+  .patient-auth-side{
+    padding:24px 14px;
+  }
+  .patient-auth-title{
+    font-size:40px;
+  }
+  .patient-auth-copy{
+    font-size:14px;
+    line-height:1.5;
+  }
+  .patient-auth-panel{
+    padding:16px 14px;
+  }
+  .patient-auth-panel-head{
+    margin-bottom:14px;
+    gap:10px;
+  }
+  .patient-auth-logo{
+    width:32px;
+    height:32px;
+  }
+  .patient-auth-panel-title{
+    font-size:40px;
+    margin-bottom:4px;
+  }
+  .patient-auth-panel-copy{
+    margin-top:6px;
+    font-size:14px;
+    line-height:1.45;
+  }
+  .patient-auth-label{
+    font-size:12px;
+  }
+  .patient-auth-input{
+    min-height:44px;
+    font-size:14px;
+  }
+  .patient-auth-submit{
+    margin-top:8px;
+    min-height:42px;
+    font-size:12px;
+  }
+  .patient-auth-beam-set{
+    width:min(180px, 62%);
+  }
+
+  /* Login mobile: full-bleed, hero riempie lo spazio, form compatto in basso */
+  .desktop-root.private-login-view .topbar{
+    padding:0;
+  }
+  .desktop-root.private-login-view .topbar .container{
+    width:100%;
+    max-width:none;
+    padding:0 8px;
+  }
+  .desktop-root.private-login-view .center-nav.patient-top-nav{
+    display:none !important;
+  }
+  .desktop-root.private-login-view .nav{
+    grid-template-areas:"brand actions";
+    grid-template-columns:auto 1fr;
+    min-height:44px;
+    row-gap:0;
+    padding:6px 10px;
+    border-radius:0 0 12px 12px;
+  }
+  .desktop-root.private-login-view .nav-right{
+    justify-self:end;
+  }
+  .desktop-root.private-login-view .nav-right .btn{
+    min-height:34px;
+    padding:0 12px;
+    font-size:12px;
+  }
+  .desktop-root.private-login-view .patient-auth-wrap{
+    flex:1 1 auto;
+    min-height:0;
+    display:flex;
+    padding:0;
+  }
+  .desktop-root.private-login-view .patient-auth-wrap > .container{
+    display:flex;
+    flex:1 1 auto;
+    min-height:0;
+    width:100% !important;
+    max-width:none;
+  }
+  .desktop-root.private-login-view .patient-auth-shell{
+    flex:1 1 auto;
+    width:100%;
+    height:100%;
+    max-height:100%;
+    min-height:0;
+    display:grid;
+    grid-template-columns:1fr;
+    grid-template-rows:minmax(0, 1fr) auto;
+    overflow:hidden;
+    border-radius:0;
+    border-left:none;
+    border-right:none;
+    border-bottom:none;
+    box-shadow:none;
+  }
+  .desktop-root.private-login-view .patient-auth-side{
+    padding:18px 18px 22px;
+    gap:8px;
+    min-height:0;
+    justify-content:flex-start;
+  }
+  .desktop-root.private-login-view .patient-auth-eyebrow{
+    font-size:11px;
+    letter-spacing:.05em;
+  }
+  .desktop-root.private-login-view .patient-auth-title{
+    margin-top:auto;
+    font-size:clamp(28px, 7vw, 36px);
+    line-height:1.05;
+    max-width:none;
+  }
+  .desktop-root.private-login-view .patient-auth-shell.reveal-on-scroll{
+    opacity:1;
+    transform:none;
+    filter:none;
+  }
+  .desktop-root.private-login-view .patient-auth-copy{
+    font-size:13px;
+    line-height:1.35;
+  }
+  .desktop-root.private-login-view .patient-auth-copy br{
+    display:none;
+  }
+  .desktop-root.private-login-view .patient-auth-panel{
+    padding:18px 18px 16px;
+    min-height:0;
+    justify-content:flex-start;
+    background:#e9edf2;
+  }
+  .desktop-root.private-login-view .patient-auth-panel-head{
+    margin-bottom:12px;
+    gap:8px;
+    flex-direction:row;
+    align-items:center;
+    flex:0 0 auto;
+  }
+  .desktop-root.private-login-view .patient-auth-logo{
+    width:28px;
+    height:28px;
+  }
+  .desktop-root.private-login-view .patient-auth-panel-title{
+    font-size:26px;
+    line-height:1;
+    margin:0;
+  }
+  .desktop-root.private-login-view .patient-auth-panel-copy{
+    margin-top:2px;
+    font-size:12px;
+    line-height:1.3;
+  }
+  .desktop-root.private-login-view .patient-auth-form{
+    display:grid;
+    gap:6px;
+  }
+  .desktop-root.private-login-view .patient-auth-label{
+    margin-top:0;
+    font-size:12px;
+  }
+  .desktop-root.private-login-view .patient-auth-input{
+    min-height:44px;
+    border-radius:12px;
+    font-size:14px;
+  }
+  .desktop-root.private-login-view .patient-auth-submit{
+    margin-top:10px;
+    height:42px;
+    min-height:42px;
+    font-size:16px;
+  }
+  .desktop-root.private-login-view .patient-auth-assist{
+    margin-top:10px;
+    font-size:11px;
+  }
+
+  .patient-dashboard-title{
+    font-size:50px;
+  }
+  .patient-panel-card h3,
+  .patient-feature-content h3,
+  .patient-appointment-head h3,
+  .patient-care-step h3,
+  .patient-document-card h3,
+  .patient-action-card h3{
+    font-size:22px;
+  }
+  .patient-feature-card{
+    min-height:240px;
+  }
+  .patient-feature-content p{
+    font-size:13px;
+  }
+  .patient-chat-thread{
+    min-height:44vh;
+    max-height:44vh;
+  }
+  .patient-chat-composer{
+    min-height:0;
+  }
+  .patient-chat-message{
+    max-width:84%;
+  }
+  .patient-chat-form textarea{
+    min-height:34px;
+    max-height:78px;
+    font-size:14px;
+  }
+  .patient-bell-button{
+    width:32px;
+    height:32px;
+    border-radius:8px;
+  }
+  .patient-bell-button svg{
+    width:15px;
+    height:15px;
+  }
+  .patient-bell-badge{
+    min-width:16px;
+    height:16px;
+    line-height:16px;
+    font-size:9px;
+    top:-3px;
+    right:-3px;
+  }
+  /* Promemoria WA: .patient-whatsapp-row strong{ font-size:15px; } */
+  .desktop-root .nav-right{
+    justify-content:flex-end;
+  }
+  .desktop-root .nav-right .btn{
+    min-height:28px;
+    padding:0 10px;
+    font-size:10px;
+    font-weight:700;
+  }
+  .desktop-root section{
+    padding:12px 0;
+  }
+  .desktop-root .hero-card{
+    min-height:0;
+    height:auto;
+    border-radius:14px;
+  }
+  /* Foto sempre agganciata al box della card (stesse dimensioni del contenitore) */
+  .desktop-root .hero-image-wrap{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+  }
+  .desktop-root .hero-image{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    max-width:none;
+    object-fit:cover;
+    object-position:80% 34%;
+    transform:none;
+  }
+  .desktop-root .hero-image-wrap::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:1;
+    background:
+      linear-gradient(90deg, rgba(229,239,247,.97) 0%, rgba(229,239,247,.91) 43%, rgba(229,239,247,.46) 54%, rgba(229,239,247,0) 72%),
+      linear-gradient(0deg, rgba(229,239,247,.84) 0%, rgba(229,239,247,.42) 20%, rgba(229,239,247,0) 38%);
+    pointer-events:none;
+  }
+  .desktop-root .hero-content{
+    min-height:0;
+    padding:60px 16px;
+    justify-content:center;
+    max-width:min(74%,18.5rem);
+  }
+  .desktop-root .hero-title{
+    margin:0 0 8px;
+    font-size:clamp(42px,10.5vw,52px);
+    line-height:.9;
+    letter-spacing:-.04em;
+    max-width:none;
+    overflow-wrap:normal;
+    word-break:normal;
+    hyphens:none;
+  }
+  .desktop-root .hero-copy{
+    margin-bottom:12px;
+    font-size:13px;
+    line-height:1.42;
+    max-width:100%;
+  }
+  .desktop-root .hero-content .btn{
+    min-height:40px;
+    padding:0 14px;
+    font-size:11px;
+  }
+  .desktop-root .offers-intro{
+    padding:10px 2px 8px;
+  }
+  .desktop-root .offers-eyebrow,
+  .desktop-root .eyebrow{
+    display:none;
+  }
+  .desktop-root .offers-title,
+  .desktop-root .title-xl{
+    margin-bottom:10px;
+    font-size:40px;
+    line-height:.95;
+  }
+  .desktop-root .offers-copy,
+  .desktop-root .copy{
+    font-size:14px;
+    line-height:1.55;
+  }
+  .desktop-root .service-card{
+    min-height:190px;
+    border-radius:14px;
+    padding:16px 14px;
+  }
+  .desktop-root .service-index{
+    font-size:17px;
+  }
+  .desktop-root .service-card h3{
+    margin-bottom:8px;
+    font-size:18px;
+  }
+  .desktop-root .service-card p{
+    font-size:13px;
+    line-height:1.45;
+  }
+  .desktop-root .service-image-main{
+    min-height:210px;
+    border-radius:14px;
+  }
+  .desktop-root .service-image-main .btn{
+    left:50%;
+    bottom:14px;
+    transform:translateX(-50%);
+    min-height:40px;
+    padding:0 14px;
+    font-size:12px;
+  }
+  .clinic-collage{
+    margin-top:14px;
+    gap:10px;
+  }
+  .clinic-photo{
+    min-height:170px;
+    border-radius:14px;
+  }
+  .clinic-photo-2{
+    min-height:230px;
+  }
+  .clinic-map-card{
+    padding:10px;
+    gap:10px;
+  }
+  .clinic-map-embed-wrap{
+    min-height:150px;
+  }
+  .clinic-map-address{
+    font-size:12px;
+    line-height:1.35;
+  }
+  .desktop-root .clinic-map-cta{
+    min-height:22px;
+    min-width:108px;
+    padding:0 9px;
+    font-size:10px;
+    border-radius:999px;
+  }
+  .cases-canvas{
+    margin-top:14px;
+    border-radius:18px;
+    padding:12px;
+    position:relative;
+  }
+  .cases-scroll-hint{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin:0 auto 8px;
+    color:rgba(255,255,255,.92);
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+  }
+  .cases-scroll-arrow{
+    display:inline-block;
+    animation:casesHintSlide 1.1s ease-in-out infinite;
+  }
+  @keyframes casesHintSlide{
+    0%,100%{transform:translateX(0)}
+    50%{transform:translateX(6px)}
+  }
+  .cases-grid{
+    display:flex;
+    gap:12px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    padding-bottom:6px;
+    scroll-snap-type:x mandatory;
+    scroll-padding-inline:0;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+    overscroll-behavior-x:contain;
+  }
+  .cases-grid::-webkit-scrollbar{
+    display:none;
+  }
+  .cases-column{
+    flex:0 0 100%;
+    min-width:100%;
+    display:grid;
+    grid-template-rows:repeat(3, minmax(0, 1fr));
+    gap:10px;
+    min-height:420px;
+    scroll-snap-align:start;
+    scroll-snap-stop:always;
+  }
+  .cases-column .case-card,
+  .cases-column .case-card-large,
+  .cases-column .case-card-wide,
+  .cases-column .case-card-tall,
+  .cases-column .case-card-regular,
+  .cases-column .case-card-info{
+    min-height:0;
+    height:100%;
+    grid-row:span 1;
+  }
+  .case-card,
+  .case-card-large,
+  .case-card-wide,
+  .case-card-tall,
+  .case-card-regular{
+    border:none;
+    box-shadow:none;
+    border-radius:14px;
+    min-height:128px;
+    grid-column:auto;
+    grid-row:span 1;
+    scroll-snap-align:none;
+  }
+  .case-card-info{
+    box-shadow:none;
+    padding:14px 12px 12px;
+    gap:0;
+    background:#dbe9f5;
+    grid-column:auto;
+    grid-row:span 1;
+    justify-content:flex-start;
+  }
+  .case-info-title{
+    font-size:28px;
+    line-height:1;
+    letter-spacing:-.03em;
+  }
+  .case-info-copy{
+    margin-top:1em;
+    font-size:13px;
+    line-height:1.5;
+    letter-spacing:-.01em;
+  }
+  .case-card-cta{
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+    align-items:flex-start;
+    gap:8px;
+    padding:12px;
+    background:#f2f8fc;
+    border-radius:14px;
+    min-height:128px;
+    grid-column:auto;
+    grid-row:span 1;
+    scroll-snap-align:start;
+  }
+  .case-cta-eyebrow{
+    margin:0;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:#60778f;
+    font-weight:700;
+  }
+  .case-cta-title{
+    margin:0;
+    font-size:17px;
+    line-height:1.1;
+    letter-spacing:-.03em;
+    color:#25455f;
+  }
+  .case-cta-copy{
+    margin:0;
+    font-size:12px;
+    line-height:1.38;
+    color:#4d657b;
+  }
+  .case-cta-button{
+    margin-top:auto;
+    min-height:36px;
+    padding:0 12px;
+    font-size:11px;
+    font-weight:700;
+  }
+  .case-label{
+    top:8px;
+    left:8px;
+    padding:5px 8px;
+    font-size:10px;
+  }
+  .case-caption{
+    padding:8px 10px;
+    font-size:11px;
+    line-height:1.3;
+  }
+  .values-editorial-grid{
+    margin-top:14px;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    grid-auto-rows:minmax(190px, auto);
+    gap:10px;
+  }
+  .value-panel-feature-photo,
+  .value-panel-feature-text{
+    grid-column:1 / -1 !important;
+  }
+  .value-panel-text-a{
+    grid-column:1 !important;
+    grid-row:3 !important;
+  }
+  .value-panel-photo-a{
+    grid-column:2 !important;
+    grid-row:3 !important;
+  }
+  .value-panel-photo-b{
+    grid-column:1 !important;
+    grid-row:4 !important;
+  }
+  .value-panel-text-b{
+    grid-column:2 !important;
+    grid-row:4 !important;
+  }
+  .value-photo,
+  .value-note{
+    min-height:190px;
+    border-radius:16px;
+  }
+  .value-note{
+    padding:16px 16px 14px;
+  }
+  .value-note-tag{
+    font-size:11px;
+    margin-bottom:8px;
+  }
+  .value-note h3{
+    font-size:28px;
+  }
+  .value-note p{
+    margin-top:10px;
+    font-size:13px;
+    line-height:1.5;
+    max-width:100%;
+  }
+  .value-panel-feature-text h3{
+    font-size:34px;
+  }
+  .faq-box{
+    border-radius:14px;
+  }
+  .faq-question{
+    padding:14px;
+    font-size:16px;
+    line-height:1.3;
+    gap:12px;
+  }
+  .faq-icon{
+    font-size:20px;
+  }
+  .faq-answer{
+    padding:0 14px 14px;
+    font-size:13px;
+    line-height:1.55;
+  }
+  .book-wrap .container{
+    width:min(calc(100% - 28px), var(--container));
+  }
+  .book-image{
+    min-height:180px;
+    border-radius:14px 14px 0 0;
+  }
+  .book-panel{
+    border-radius:0 0 14px 14px;
+    padding:14px;
+    gap:14px;
+  }
+  .book-title{
+    font-size:62px;
+    line-height:.86;
+    justify-content:center;
+    text-align:center;
+  }
+  .contact-list{
+    gap:8px;
+  }
+  .contact-pill,
+  .contact-pill:last-child{
+    min-height:48px;
+    padding:7px 10px;
+    border-radius:14px;
+  }
+  .contact-pill-label{
+    font-size:9px;
+  }
+  .contact-pill-value{
+    font-size:14px;
+  }
+  .submit{
+    min-height:46px;
+    border-radius:12px;
+    font-size:12px;
+  }
+  .footer{
+    padding:20px 0 24px;
+  }
+  .footer-top{
+    grid-template-columns:minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, .95fr);
+    padding-top:20px;
+    gap:12px 10px;
+  }
+  .footer-col h4{
+    margin-bottom:10px;
+    font-size:clamp(8px, 2.2vw, 10px);
+    line-height:1.05;
+  }
+  .footer-col p,
+  .footer-col a{
+    margin-bottom:5px;
+    font-size:clamp(8px, 2.2vw, 10px);
+    line-height:1.4;
+    max-width:100%;
+    overflow-wrap:anywhere;
+    word-break:break-word;
+    hyphens:auto;
+  }
+  .footer-col:first-child a[href^="mailto:"]{
+    font-size:clamp(8px, 2.2vw, 10px);
+  }
+  .footer-bottom{
+    margin-top:14px;
+    padding-top:14px;
+    font-size:12px;
+    line-height:1.4;
+    justify-content:center;
+    text-align:center;
+    flex-direction:column;
+  }
+  .site-modal-overlay{
+    padding:12px;
+    align-items:center;
+  }
+  .site-modal{
+    width:min(960px, 100%);
+    max-height:90vh;
+    border-radius:18px;
+    padding:22px 16px 20px;
+  }
+  .site-modal-close{
+    top:10px;
+    right:10px;
+    width:34px;
+    height:34px;
+    font-size:24px;
+  }
+  .site-modal-eyebrow{
+    margin-bottom:10px;
+    font-size:11px;
+  }
+  .site-modal-title{
+    font-size:40px;
+  }
+  .site-modal-copy{
+    margin-top:12px;
+    font-size:14px;
+    line-height:1.6;
+  }
+  .site-modal-mosaic{
+    margin-top:14px;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    grid-template-rows:repeat(3, 88px);
+    gap:8px;
+  }
+  .site-modal-mosaic-item-1,
+  .site-modal-mosaic-item-2,
+  .site-modal-mosaic-item-3,
+  .site-modal-mosaic-item-4,
+  .site-modal-mosaic-item-5,
+  .site-modal-mosaic-item-6{
+    grid-column:auto;
+    grid-row:auto;
+  }
+}
+
+@media (max-width: 1180px){
+  .desktop-root .nav-label-full,
+  .desktop-root .patient-nav-label-full{
+    display:none !important;
+  }
+  .desktop-root .nav-label-compact,
+  .desktop-root .patient-nav-label-compact{
+    display:inline !important;
+  }
+}
+
+@media (max-width: 768px){
+  .desktop-root:not(.private-login-view) .nav{
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:5px;
+    padding-left:6px;
+    padding-right:6px;
+  }
+  .desktop-root:not(.private-login-view) .center-nav{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:clamp(6px, 2.1vw, 10px);
+    min-width:0;
+    overflow:visible;
+    white-space:nowrap;
+    font-size:clamp(9px, 2.5vw, 11px);
+  }
+  .desktop-root:not(.private-login-view) .center-nav a{
+    flex:0 0 auto;
+    min-width:0;
+    font-size:inherit;
+  }
+  .desktop-root:not(.private-login-view) .nav-right{
+    gap:3px;
+  }
+  .desktop-root:not(.private-login-view) .nav-right .btn{
+    min-height:30px;
+    padding-left:6px;
+    padding-right:6px;
+    font-size:clamp(9px, 2.5vw, 11px);
+  }
+
+  .desktop-root.private-login-view .nav{
+    grid-template-areas:"brand menu actions";
+    grid-template-columns:auto minmax(0,1fr) auto;
+    min-height:42px;
+    padding:6px;
+    row-gap:0;
+  }
+  .desktop-root.private-login-view .brand{
+    grid-area:brand;
+  }
+  .desktop-root.private-login-view .center-nav.patient-top-nav{
+    grid-area:menu;
+    gap:clamp(5px, 1.8vw, 9px);
+    overflow:visible;
+    font-size:clamp(9px, 2.5vw, 11px);
+  }
+  .desktop-root.private-login-view .nav-right{
+    grid-area:actions;
+  }
+  .desktop-root.private-login-view .nav-right .btn{
+    min-height:30px;
+    padding:0 7px;
+    font-size:clamp(9px, 2.5vw, 11px);
+  }
+}
+
+/* L'area pazienti usa la stessa forma della navbar pubblica su mobile. */
+@media (max-width: 768px){
+  .desktop-root.private-login-view .topbar{
+    padding:14px 0 !important;
+  }
+  .desktop-root.private-login-view .topbar .container{
+    width:min(calc(100% - 36px), var(--container)) !important;
+    max-width:none !important;
+    margin:0 auto !important;
+    padding:0 !important;
+  }
+  .desktop-root.private-login-view .nav{
+    width:100% !important;
+    min-height:42px !important;
+    padding:0 10px !important;
+    border:1px solid #d7e4ef !important;
+    border-radius:10px !important;
+    gap:8px !important;
+    box-shadow:var(--shadow) !important;
+  }
+  .desktop-root.private-login-view .brand{
+    margin-top:0 !important;
+    min-height:0 !important;
+  }
+
+  .desktop-root.private-login-view .topbar{
+    padding:2px 0;
+  }
+  .desktop-root.private-login-view .topbar .container{
+    width:min(calc(100% - 10px), var(--container));
+    max-width:none;
+    padding:0;
+  }
+  .desktop-root.private-login-view .nav{
+    display:grid;
+    grid-template-areas:"brand menu actions";
+    grid-template-columns:auto minmax(0,1fr) auto;
+    align-items:center;
+    min-height:42px;
+    padding:0 10px;
+    border-radius:10px;
+    gap:8px;
+    border:1px solid #d7e4ef;
+    background:#fff;
+    box-shadow:var(--shadow);
+  }
+  .desktop-root.private-login-view .brand{
+    grid-area:brand;
+    margin-top:0;
+    min-height:0;
+    font-size:0;
+    gap:0;
+  }
+  .desktop-root.private-login-view .brand-logo{
+    width:30px;
+    height:30px;
+  }
+  .desktop-root.private-login-view .center-nav.patient-top-nav{
+    grid-area:menu;
+    display:none !important;
+    justify-content:center;
+    align-items:center;
+    gap:clamp(6px, 2.1vw, 10px);
+    min-width:0;
+    overflow:visible;
+    white-space:nowrap;
+    font-size:clamp(9px, 2.5vw, 11px);
+  }
+  .desktop-root.private-login-view .nav-right{
+    grid-area:actions;
+    justify-self:end;
+    gap:3px;
+  }
+  .desktop-root.private-login-view .nav-right .btn{
+    min-height:30px;
+    padding:0 6px;
+    font-size:clamp(9px, 2.5vw, 11px);
+  }
+}
+
+/* Login mobile: header solo logo + torna al sito, hero e form si dividono lo schermo senza buchi. */
+@media (max-width: 768px){
+  .desktop-root.private-login-view .center-nav.patient-top-nav{
+    display:none !important;
+  }
+  .desktop-root.private-login-view .nav{
+    grid-template-areas:"brand actions" !important;
+    grid-template-columns:auto 1fr !important;
+  }
+  .desktop-root.private-login-view .patient-auth-wrap{
+    padding:6px 0 8px;
+  }
+  .desktop-root.private-login-view .patient-auth-wrap > .container{
+    width:min(calc(100% - 16px), var(--container)) !important;
+  }
+  .desktop-root.private-login-view .patient-auth-shell{
+    grid-template-rows:minmax(0, 1fr) auto !important;
+    border-radius:16px;
+    height:100%;
+  }
+  .desktop-root.private-login-view .patient-auth-side{
+    justify-content:center !important;
+    padding:20px 18px;
+    gap:8px;
+  }
+  .desktop-root.private-login-view .patient-auth-title{
+    margin-top:0 !important;
+    font-size:clamp(28px, 7vw, 36px);
+  }
+  .desktop-root.private-login-view .patient-auth-panel{
+    justify-content:flex-start;
+    padding:16px 16px 14px;
+  }
+  .desktop-root.private-login-view .patient-auth-submit{
+    margin-top:10px !important;
+  }
+}
+
+/* Override finale: il login mobile mantiene la navbar completa della home. */
+@media (max-width: 768px){
+  .desktop-root.private-login-view .center-nav.patient-top-nav{
+    display:flex !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    grid-area:menu !important;
+    min-width:0 !important;
+    overflow:visible !important;
+    color:#1d2e3f !important;
+  }
+  .desktop-root.private-login-view .nav{
+    grid-template-areas:"brand menu actions" !important;
+    grid-template-columns:auto minmax(0,1fr) auto !important;
+    min-height:42px !important;
+    padding:0 10px !important;
+    border-radius:10px !important;
+    gap:8px !important;
+  }
+  .desktop-root.private-login-view .patient-top-nav-button{
+    color:#1d2e3f !important;
+    opacity:1 !important;
+    white-space:nowrap;
+  }
+  .desktop-root.private-login-view .nav-right{
+    grid-area:actions !important;
+  }
+}
+
+/* Login mobile: stessi contenuti del desktop, in un solo schermo. */
+@media (max-width: 768px){
+  .desktop-root.private-login-view{
+    height:100dvh !important;
+    max-height:100dvh !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+  }
+  .desktop-root.private-login-view .site{
+    height:100% !important;
+    min-height:0 !important;
+    max-height:100% !important;
+    overflow:hidden !important;
+    display:flex !important;
+    flex-direction:column !important;
+  }
+  .desktop-root.private-login-view .topbar{
+    flex:0 0 auto;
+    padding:14px 0 !important;
+  }
+  .desktop-root.private-login-view .topbar .container{
+    width:min(calc(100% - 36px), var(--container)) !important;
+    max-width:none !important;
+    padding:0 !important;
+  }
+  .desktop-root.private-login-view .nav{
+    display:grid !important;
+    grid-template-areas:"brand menu actions" !important;
+    grid-template-columns:auto minmax(0, 1fr) auto !important;
+    align-items:center;
+    gap:8px !important;
+    min-height:42px !important;
+    padding:0 10px !important;
+    border-radius:10px !important;
+  }
+  .desktop-root.private-login-view .brand{
+    grid-area:brand;
+    display:inline-flex !important;
+    align-items:center;
+    gap:0 !important;
+    min-width:0;
+    font-size:0 !important;
+  }
+  .desktop-root.private-login-view .brand-logo{
+    width:30px !important;
+    height:30px !important;
+  }
+  .desktop-root.private-login-view .brand-wordmark{
+    display:none !important;
+  }
+  .desktop-root.private-login-view .nav-right{
+    grid-area:actions;
+    justify-self:end;
+    gap:3px !important;
+  }
+  .desktop-root.private-login-view .nav-right .btn{
+    min-height:28px !important;
+    padding:0 10px !important;
+    font-size:10px !important;
+  }
+  .desktop-root.private-login-view .center-nav.patient-top-nav{
+    grid-area:menu;
+    display:flex !important;
+    flex-wrap:nowrap !important;
+    justify-content:center !important;
+    align-items:center;
+    gap:10px !important;
+    width:auto;
+    min-width:0 !important;
+    overflow:visible !important;
+    white-space:nowrap !important;
+    font-size:11px !important;
+  }
+  .desktop-root.private-login-view .patient-nav-label-full{
+    display:none !important;
+  }
+  .desktop-root.private-login-view .patient-nav-label-compact{
+    display:inline !important;
+  }
+  .desktop-root.private-login-view .patient-top-nav-button{
+    font-size:11px !important;
+    font-weight:700;
+    opacity:.8;
+    white-space:nowrap;
+  }
+  .desktop-root.private-login-view .patient-top-nav-button.is-active{
+    opacity:1;
+  }
+  .desktop-root.private-login-view .patient-auth-wrap{
+    flex:1 1 auto;
+    min-height:0 !important;
+    display:flex !important;
+    padding:8px 0 !important;
+    overflow:hidden !important;
+  }
+  .desktop-root.private-login-view .patient-auth-wrap > .container{
+    display:flex !important;
+    flex:1 1 auto;
+    min-height:0 !important;
+    width:min(calc(100% - 16px), var(--container)) !important;
+  }
+  .desktop-root.private-login-view .patient-auth-shell{
+    display:grid !important;
+    grid-template-columns:1fr !important;
+    grid-template-rows:minmax(0, 0.3fr) minmax(0, 0.7fr) !important;
+    width:100%;
+    height:100% !important;
+    max-height:100% !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+    border-radius:16px !important;
+  }
+  .desktop-root.private-login-view .patient-auth-side{
+    justify-content:flex-start !important;
+    padding:14px 14px 12px !important;
+    gap:6px !important;
+  }
+  .desktop-root.private-login-view .patient-auth-eyebrow{
+    font-size:12px !important;
+  }
+  .desktop-root.private-login-view .patient-auth-title{
+    margin:0 !important;
+    font-size:clamp(26px, 7vw, 32px) !important;
+    line-height:1.02 !important;
+  }
+  .desktop-root.private-login-view .patient-auth-copy{
+    display:block !important;
+    font-size:12px !important;
+    line-height:1.3 !important;
+    overflow:visible !important;
+    -webkit-line-clamp:unset !important;
+  }
+  .desktop-root.private-login-view .patient-auth-copy br{
+    display:inline !important;
+  }
+  .desktop-root.private-login-view .patient-auth-panel{
+    justify-content:flex-start !important;
+    min-height:0 !important;
+    padding:28px 14px 10px !important;
+    overflow:hidden !important;
+    background:transparent !important;
+  }
+  .desktop-root.private-login-view .patient-auth-panel-head{
+    display:flex !important;
+    flex-direction:row !important;
+    align-items:center !important;
+    gap:8px !important;
+    margin-bottom:8px !important;
+  }
+  .desktop-root.private-login-view .patient-auth-logo{
+    display:none !important;
+  }
+  .desktop-root.private-login-view .patient-auth-panel-title{
+    margin:0 !important;
+    font-size:26px !important;
+    line-height:1 !important;
+  }
+  .desktop-root.private-login-view .patient-auth-panel-copy{
+    display:block !important;
+    margin-top:2px !important;
+    font-size:11px !important;
+    line-height:1.25 !important;
+    white-space:nowrap !important;
+  }
+  .desktop-root.private-login-view .patient-auth-form{
+    display:grid !important;
+    gap:4px !important;
+  }
+  .desktop-root.private-login-view .patient-auth-label{
+    font-size:12px !important;
+    margin-top:0 !important;
+  }
+  .desktop-root.private-login-view .patient-auth-input{
+    min-height:40px !important;
+    font-size:14px !important;
+  }
+  .desktop-root.private-login-view .patient-auth-submit{
+    margin-top:6px !important;
+    height:40px !important;
+    min-height:40px !important;
+    font-size:16px !important;
+  }
+  .desktop-root.private-login-view .patient-auth-assist{
+    display:block !important;
+    margin-top:4px !important;
+    font-size:11px !important;
+    line-height:1.3 !important;
+  }
+}
+
+/* Dashboard mobile: benvenuto, i tre indicatori e le due card nello stesso schermo. */
+@media (max-width: 768px){
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-main{
+    min-height:0 !important;
+    flex:1 1 auto;
+    overflow:hidden;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-dashboard-hero{
+    flex:0 0 auto;
+    padding:6px 0 0;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-dashboard-hero-grid{
+    grid-template-columns:1fr !important;
+    gap:6px;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-dashboard-card{
+    min-height:196px;
+    padding:16px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .offers-eyebrow{
+    margin:0 0 4px;
+    font-size:10px;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-dashboard-title{
+    font-size:22px !important;
+    line-height:.95;
+    margin:0 0 14px !important;
+    text-align:center;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-dashboard-card .offers-copy{
+    margin:0;
+    font-size:12px;
+    line-height:1.3;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-kpi-grid{
+    grid-template-columns:repeat(3, minmax(0, 1fr));
+    gap:6px;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-kpi-card{
+    min-height:0;
+    height:auto;
+    padding:8px 8px 10px;
+    align-items:flex-start;
+    justify-content:flex-start;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-kpi-card p{
+    flex:1 1 auto;
+    min-height:0;
+    margin:0;
+    font-size:11px;
+    line-height:1.2;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-kpi-card strong{
+    margin-top:6px;
+    font-size:22px !important;
+    line-height:1;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-main-dashboard{
+    display:flex !important;
+    flex-direction:column;
+    height:auto !important;
+    max-height:none !important;
+    min-height:0;
+    overflow:hidden;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-main-dashboard .patient-workspace-wrap{
+    flex:1 1 auto;
+    min-height:0;
+    height:100%;
+    padding:6px 0 8px;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-main-dashboard .patient-workspace-wrap > .container,
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-main-dashboard .patient-workspace-panel,
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-main-dashboard .patient-panel-grid{
+    height:100%;
+    min-height:0;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-workspace-panel{
+    padding:8px;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-panel-grid{
+    grid-template-columns:1fr 1fr !important;
+    gap:8px;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-feature-card{
+    min-height:0 !important;
+    height:100%;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-feature-card img{
+    object-position:center 22%;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-feature-content{
+    align-items:stretch;
+    padding:12px;
+    gap:8px;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-feature-tag{
+    width:100%;
+    max-width:100%;
+    box-sizing:border-box;
+    padding:5px 8px;
+    font-size:10px;
+    letter-spacing:.04em;
+    text-align:center;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-feature-content h3{
+    min-height:3.15em;
+    margin:0;
+    font-size:16px !important;
+    line-height:1.05;
+    max-width:none;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-feature-content p,
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-feature-copy-single-line{
+    font-size:12px;
+    line-height:1.3;
+    max-width:100%;
+    white-space:normal;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-flow-button{
+    align-self:stretch;
+    justify-content:center;
+    width:100%;
+    margin-top:auto;
+    padding:9px 10px;
+    overflow:hidden;
+    font-size:12px;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-flow-label{
+    transform:none;
+    text-align:center;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-flow-arrow,
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-flow-orb{
+    display:none;
+  }
+}
+
+/* Dashboard mobile: stessa scala tipografica del navbar del login. */
+@media (max-width: 768px){
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-top-nav-button{
+    display:inline-flex !important;
+    align-items:center;
+    gap:4px;
+    font-size:11px !important;
+    font-weight:700 !important;
+    line-height:1 !important;
+    letter-spacing:0 !important;
+    white-space:nowrap !important;
+  }
+
+  /* Il badge deve restare sempre su una sola riga. */
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-feature-tag-chat,
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-feature-tag-docs{
+    display:block !important;
+    width:100% !important;
+    max-width:100% !important;
+    box-sizing:border-box !important;
+    white-space:nowrap !important;
+    word-break:keep-all !important;
+    overflow:hidden !important;
+    text-overflow:clip !important;
+    font-size:10px !important;
+    line-height:1 !important;
+    letter-spacing:.02em !important;
+  }
+
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-dashboard-title{
+    font-size:22px !important;
+    line-height:.98 !important;
+    letter-spacing:-.04em !important;
+    white-space:nowrap !important;
+    text-align:center !important;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-dashboard-title-line{
+    display:block !important;
+    white-space:nowrap !important;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-dashboard-title-accent{
+    margin-top:2px;
+    color:#2b6798 !important;
+    font-size:1.24em !important;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-dashboard-card .offers-copy{
+    margin-left:auto !important;
+    margin-right:auto !important;
+    text-align:center !important;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-kpi-label-full{
+    display:none !important;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-kpi-label-mobile{
+    display:inline !important;
+  }
+
+  /* Dashboard mobile: un solo schermo, niente scroll né nella pagina né nelle card. */
+  .desktop-root.private-app-shell:not(.private-login-view){
+    height:100dvh !important;
+    max-height:100dvh !important;
+    overflow:hidden !important;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .site{
+    height:100dvh !important;
+    max-height:100dvh !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-main-dashboard{
+    display:flex !important;
+    flex-direction:column;
+    flex:1 1 auto;
+    height:auto !important;
+    min-height:0 !important;
+    max-height:none !important;
+    overflow:hidden !important;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-dashboard-card{
+    min-height:196px !important;
+    padding:16px !important;
+    display:flex !important;
+    flex-direction:column !important;
+    justify-content:center !important;
+    align-items:center !important;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-dashboard-title{
+    margin:0 0 14px !important;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-main-dashboard .patient-workspace-wrap,
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-main-dashboard .patient-workspace-wrap > .container,
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-main-dashboard .patient-workspace-panel,
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-main-dashboard .patient-panel-grid{
+    flex:1 1 auto;
+    height:100% !important;
+    max-height:100% !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+  }
+}
+
+/* Chat mobile: un solo bordo, messaggi a tutta altezza, barra fissa in basso. */
+@media (max-width: 768px){
+  .desktop-root.private-app-shell .patient-main-chat{
+    display:flex !important;
+    flex-direction:column;
+    flex:1 1 auto;
+    min-height:0 !important;
+    height:auto !important;
+    max-height:none !important;
+    overflow:hidden !important;
+  }
+  .desktop-root.private-app-shell .patient-main-chat .patient-workspace-wrap{
+    flex:1 1 auto;
+    min-height:0;
+    height:100%;
+    padding:6px 0 0;
+  }
+  .desktop-root.private-app-shell .patient-main-chat .patient-workspace-wrap > .container{
+    width:min(calc(100% - 12px), var(--container));
+    height:100%;
+    min-height:0;
+    padding:0;
+  }
+  .desktop-root.private-app-shell .patient-main-chat .patient-workspace-panel{
+    height:100%;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    padding:8px;
+    border:1px solid #ccdae7;
+    background:#ecf3f9;
+  }
+  .desktop-root.private-app-shell .patient-main-chat .patient-chat-layout{
+    flex:1 1 auto;
+    min-height:0;
+    height:100%;
+    gap:6px;
+  }
+  .desktop-root.private-app-shell .patient-main-chat .patient-chat-thread{
+    flex:1 1 auto;
+    min-height:0 !important;
+    max-height:none !important;
+    height:auto;
+    margin:0;
+    padding:4px 2px;
+    border:none;
+    border-radius:0;
+    background:transparent;
+    box-shadow:none;
+    overflow-y:auto;
+    gap:8px;
+  }
+  .desktop-root.private-app-shell .patient-main-chat .patient-chat-composer{
+    flex:0 0 auto;
+    margin:0;
+    padding:0;
+    border:none;
+    border-radius:0;
+    background:transparent;
+    box-shadow:none;
+  }
+  .desktop-root.private-app-shell .patient-main-chat .patient-chat-form{
+    margin:0;
+  }
+  .desktop-root.private-app-shell .patient-main-chat .patient-chat-input-shell{
+    display:grid;
+    grid-template-columns:auto 1fr auto;
+    grid-template-areas:
+      "field field field"
+      "tools . send";
+    align-items:center;
+    gap:6px 8px;
+    padding:6px 8px 6px;
+  }
+  .desktop-root.private-app-shell .patient-main-chat .patient-chat-form textarea{
+    grid-area:field;
+    min-height:30px;
+    max-height:min(180px, 36dvh);
+    overflow-y:auto;
+    padding:4px 2px;
+    font-size:12px;
+    line-height:1.25;
+  }
+  .desktop-root.private-app-shell .patient-main-chat .patient-chat-form textarea::placeholder{
+    font-size:12px;
+    white-space:nowrap;
+  }
+  .desktop-root.private-app-shell .patient-main-chat .patient-chat-tools{
+    grid-area:tools;
+  }
+  .desktop-root.private-app-shell .patient-main-chat .patient-chat-send-btn{
+    grid-area:send;
+    justify-self:end;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-top-nav{
+    overflow:visible;
+  }
+  .desktop-root.private-app-shell:not(.private-login-view) .patient-nav-unread{
+    position:static;
+    min-width:15px;
+    height:15px;
+    padding:0 3px;
+    font-size:9px;
+    line-height:1;
+  }
+}
+
+/* Sul desktop le card restano nella griglia a due colonne e le due righe meta restano figlie dirette della card. */
+.patient-documents-list,
+.patient-appointments-list,
+.patient-appointment-meta{
+  display:contents;
+}
+.patient-document-meta{
+  display:contents;
+}
+
+/* Documenti mobile: filtri su una riga, schede compatte, niente scroll. */
+@media (max-width: 768px){
+  .desktop-root.private-app-shell:has(.patient-main-documents),
+  .desktop-root.private-app-shell:has(.patient-main-documents) .site{
+    height:100dvh !important;
+    max-height:100dvh !important;
+    overflow:hidden !important;
+  }
+  .desktop-root.private-app-shell .patient-main-documents{
+    display:flex !important;
+    flex-direction:column;
+    flex:1 1 auto;
+    min-height:0 !important;
+    height:auto !important;
+    max-height:100% !important;
+    overflow:hidden !important;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-workspace-wrap{
+    display:flex;
+    flex:1 1 auto;
+    flex-direction:column;
+    min-height:0;
+    height:auto;
+    padding:6px 0 8px;
+    overflow:hidden;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-workspace-wrap > .container{
+    display:flex;
+    flex:1 1 auto;
+    flex-direction:column;
+    width:min(calc(100% - 16px), var(--container));
+    min-height:0;
+    height:100%;
+    padding:0;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-workspace-panel{
+    display:flex;
+    flex:1 1 auto;
+    flex-direction:column;
+    min-height:0;
+    height:100%;
+    padding:0;
+    overflow:hidden;
+    background:transparent;
+    border:none;
+    box-shadow:none;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-documents-layout{
+    display:flex !important;
+    flex-direction:column;
+    flex:1 1 auto;
+    gap:8px;
+    min-height:0;
+    height:100%;
+    overflow:hidden;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-filter-row-docs{
+    display:grid !important;
+    grid-template-columns:minmax(72px, .78fr) minmax(0, 1fr) minmax(0, 1fr) !important;
+    grid-column:auto;
+    flex:0 0 auto;
+    align-items:end;
+    gap:4px;
+    padding:5px 6px;
+    border-radius:10px;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-filter-row-docs label{
+    min-width:0;
+    gap:2px;
+    font-size:9px;
+    line-height:1;
+    letter-spacing:.03em;
+    white-space:nowrap;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-filter-row-docs input,
+  .desktop-root.private-app-shell .patient-main-documents .patient-filter-row-docs select{
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    height:30px;
+    min-height:30px;
+    padding:0 4px;
+    border-radius:8px;
+    font-size:11px;
+    line-height:1;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-filter-row-docs select{
+    text-overflow:ellipsis;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-filter-row-docs input[type="date"]{
+    position:relative;
+    padding-right:2px;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-filter-row-docs input[type="date"]::-webkit-datetime-edit{
+    min-width:0;
+    width:calc(100% - 16px);
+    padding:0;
+    overflow:hidden;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-filter-row-docs input[type="date"]::-webkit-calendar-picker-indicator{
+    position:absolute;
+    right:2px;
+    width:14px;
+    height:14px;
+    margin:0;
+    padding:0;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-documents-list{
+    display:flex;
+    flex:0 1 auto;
+    flex-direction:column;
+    gap:6px;
+    min-height:0;
+    overflow:hidden;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-document-card{
+    flex:0 0 auto;
+    height:62px;
+    min-height:62px;
+    max-height:62px;
+    padding:7px 34px 7px 10px;
+    gap:1px;
+    overflow:hidden;
+    justify-content:center;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-document-clickable:hover,
+  .desktop-root.private-app-shell .patient-main-documents .patient-document-clickable:focus-visible{
+    transform:none;
+    box-shadow:none;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-document-open-icon{
+    top:50%;
+    right:8px;
+    width:24px;
+    height:24px;
+    font-size:13px;
+    transform:translateY(-50%);
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-document-card .value-note-tag{
+    margin:0;
+    font-size:9px;
+    line-height:1;
+    letter-spacing:.05em;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-document-card h3{
+    margin:0;
+    font-size:14px !important;
+    line-height:1.15;
+    letter-spacing:-.02em;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-document-meta{
+    display:flex;
+    align-items:baseline;
+    gap:6px;
+    min-width:0;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-document-meta p{
+    font-size:11px;
+    line-height:1.15;
+    white-space:nowrap;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-document-meta p:first-child{
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-document-meta p:last-child{
+    flex:0 0 auto;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-document-meta p:last-child::before{
+    content:"·";
+    margin-right:6px;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-empty-state{
+    padding:10px 12px;
+    font-size:13px;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-docs-pager{
+    display:grid;
+    grid-template-columns:auto 1fr auto;
+    align-items:center;
+    flex:0 0 auto;
+    gap:8px;
+    min-height:32px;
+    height:32px;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-docs-pager button{
+    height:30px;
+    min-height:30px;
+    padding:0 12px;
+    border:1px solid #b7cde0;
+    border-radius:999px;
+    background:#f7fbff;
+    color:#1d2e3f;
+    font:inherit;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-docs-pager button:disabled{
+    opacity:.4;
+    cursor:default;
+  }
+  .desktop-root.private-app-shell .patient-main-documents .patient-docs-pager span{
+    text-align:center;
+    color:#35556e;
+    font-size:12px;
+    font-weight:700;
+  }
+}
+
+/* Visite mobile: filtri su una riga, schede compatte, niente scroll. */
+@media (max-width: 768px){
+  .desktop-root.private-app-shell:has(.patient-main-appointments),
+  .desktop-root.private-app-shell:has(.patient-main-appointments) .site{
+    height:100dvh !important;
+    max-height:100dvh !important;
+    overflow:hidden !important;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments{
+    display:flex !important;
+    flex-direction:column;
+    flex:1 1 auto;
+    min-height:0 !important;
+    height:auto !important;
+    max-height:100% !important;
+    overflow:hidden !important;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-workspace-wrap{
+    display:flex;
+    flex:1 1 auto;
+    flex-direction:column;
+    min-height:0;
+    height:auto;
+    padding:6px 0 8px;
+    overflow:hidden;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-workspace-wrap > .container{
+    display:flex;
+    flex:1 1 auto;
+    flex-direction:column;
+    width:min(calc(100% - 16px), var(--container));
+    min-height:0;
+    height:100%;
+    padding:0;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-workspace-panel{
+    display:flex;
+    flex:1 1 auto;
+    flex-direction:column;
+    min-height:0;
+    height:100%;
+    padding:0;
+    overflow:hidden;
+    background:transparent;
+    border:none;
+    box-shadow:none;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-appointments-layout{
+    display:flex !important;
+    flex-direction:column;
+    flex:1 1 auto;
+    gap:8px;
+    min-height:0;
+    height:100%;
+    overflow:hidden;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-filter-row-visits{
+    display:grid !important;
+    grid-template-columns:minmax(68px, .72fr) minmax(0, 1fr) minmax(0, 1fr) !important;
+    flex:0 0 auto;
+    align-items:end;
+    gap:4px;
+    padding:5px 6px;
+    border-radius:10px;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-filter-row-visits label{
+    min-width:0;
+    gap:2px;
+    font-size:9px;
+    line-height:1;
+    letter-spacing:.03em;
+    white-space:nowrap;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-filter-row-visits input,
+  .desktop-root.private-app-shell .patient-main-appointments .patient-filter-row-visits select{
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    height:30px;
+    min-height:30px;
+    padding:0 4px;
+    border-radius:8px;
+    font-size:11px;
+    line-height:1;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-filter-row-visits select{
+    text-overflow:ellipsis;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-filter-row-visits input[type="date"]{
+    position:relative;
+    padding-right:2px;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-filter-row-visits input[type="date"]::-webkit-datetime-edit{
+    min-width:0;
+    width:calc(100% - 16px);
+    padding:0;
+    overflow:hidden;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-filter-row-visits input[type="date"]::-webkit-calendar-picker-indicator{
+    position:absolute;
+    right:2px;
+    width:14px;
+    height:14px;
+    margin:0;
+    padding:0;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-appointments-list{
+    display:flex;
+    flex:0 1 auto;
+    flex-direction:column;
+    gap:6px;
+    min-height:0;
+    overflow:hidden;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-appointment-card{
+    flex:0 0 auto;
+    padding:8px 10px 8px;
+    border-radius:10px;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-appointment-head{
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) auto;
+    align-items:start;
+    gap:8px;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-appointment-head h3{
+    margin:0;
+    font-size:14px !important;
+    line-height:1.15;
+    letter-spacing:-.02em;
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-status-badge{
+    min-height:18px;
+    height:18px;
+    margin-top:1px;
+    padding:0 7px;
+    font-size:8px;
+    letter-spacing:.02em;
+    white-space:nowrap;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-appointment-card p{
+    margin:2px 0 0;
+    font-size:11px;
+    line-height:1.2;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-appointment-meta{
+    display:flex;
+    align-items:baseline;
+    gap:6px;
+    min-width:0;
+    margin-top:2px;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-appointment-meta p{
+    margin:0;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-appointment-meta p:first-child{
+    flex:0 1 auto;
+    min-width:0;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-appointment-meta p:last-child{
+    flex:1 1 auto;
+    min-width:0;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-appointment-meta p:last-child::before{
+    content:"·";
+    margin-right:6px;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-appointment-actions{
+    display:flex;
+    flex-wrap:nowrap;
+    gap:6px;
+    margin-top:6px;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-appointment-actions .btn{
+    flex:1 1 0;
+    min-width:0;
+    height:30px;
+    min-height:30px;
+    padding:0 8px;
+    font-size:11px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-appointment-actions .btn:only-child{
+    flex:0 1 auto;
+    width:auto;
+    max-width:100%;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-empty-state{
+    padding:10px 12px;
+    font-size:13px;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-visits-pager{
+    display:grid;
+    grid-template-columns:auto 1fr auto;
+    align-items:center;
+    flex:0 0 auto;
+    gap:8px;
+    min-height:32px;
+    height:32px;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-visits-pager button{
+    height:30px;
+    min-height:30px;
+    padding:0 12px;
+    border:1px solid #b7cde0;
+    border-radius:999px;
+    background:#f7fbff;
+    color:#1d2e3f;
+    font:inherit;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-visits-pager button:disabled{
+    opacity:.4;
+    cursor:default;
+  }
+  .desktop-root.private-app-shell .patient-main-appointments .patient-visits-pager span{
+    text-align:center;
+    color:#35556e;
+    font-size:12px;
+    font-weight:700;
+  }
+}

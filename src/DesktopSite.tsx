@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent } from 'react';
 import './desktopVersion.css';
+import './mobileVersion.css';
+import { getPatientPortal, loginPatient, logoutPatient, PatientApiError } from './patient-api';
 
 type DesktopFaqItem = {
   readonly question: string;
@@ -15,20 +17,22 @@ const DESKTOP_FAQ_ITEMS: readonly DesktopFaqItem[] = [
   {
     question: 'Ogni quanto conviene fare un controllo?',
     answer:
-      'La frequenza dipende dalla situazione clinica, ma questa area è già pronta per accogliere le risposte definitive dello studio.',
+      'La frequenza dei controlli viene definita dal dentista in base alla situazione clinica e al piano di prevenzione personale.',
   },
   {
     question: 'Quali modalità di pagamento sono disponibili?',
     answer:
-      "Inserirai qui le modalità reali. L'accordion riproduce l'organizzazione visiva del sito di riferimento.",
+      'Per conoscere le modalità di pagamento disponibili, contatta la segreteria dello studio.',
   },
   {
     question: 'Si possono fare trattamenti in gravidanza?',
-    answer: 'Placeholder pronto per essere sostituito con il testo clinico corretto e validato dallo studio.',
+    answer:
+      'In gravidanza ogni trattamento viene valutato individualmente dal dentista, considerando le esigenze cliniche e il momento della gestazione.',
   },
   {
     question: 'Che tecnologie usate nei trattamenti?',
-    answer: 'Sezione già impostata per un layout desktop pulito, ordinato e coerente con la reference.',
+    answer:
+      'Lo studio definisce strumenti e tecnologie in funzione della diagnosi e del piano di cura; durante la visita vengono illustrate le opzioni più adatte.',
   },
 ];
 
@@ -70,23 +74,23 @@ const CLINIC_COLLAGE_ITEMS: readonly ClinicCollageItem[] = [
     alt: 'Sala trattamenti',
   },
   {
-    src: '/images/studio/16.png',
+    src: '/images/studio/16.webp',
     alt: 'Dettaglio strumenti',
   },
   {
-    src: '/images/studio/14.png',
+    src: '/images/studio/14.webp',
     alt: 'Paziente in studio',
   },
   {
-    src: '/images/studio/9.png',
+    src: '/images/studio/9.webp',
     alt: 'Team clinico',
   },
 ];
 
 const GOOGLE_MAPS_URL =
-  'https://maps.google.com/maps?vet=10CAAQoqAOahcKEwjInP2_nfyTAxUAAAAAHQAAAAAQCA..i&rlz=1C5CHFA_enIT1188IT1188&pvq=CgsvZy8xdGs4bWY3MCIbChVzdHVkaW8gbWVuaW5pIGJlbGx1bm8QAhgD&lqi=ChVzdHVkaW8gbWVuaW5pIGJlbGx1bm9I4OmmlOaAgIAIWisQABABEAIYARgCIhVzdHVkaW8gbWVuaW5pIGJlbGx1bm8qCAgCEAAQARACkgEHZGVudGlzdA&fvr=1&cs=0&um=1&ie=UTF-8&fb=1&gl=it&sa=X&ftid=0x477907aa56eff2ad:0xae3ee2b007e87a2b';
-const GOOGLE_MAPS_EMBED_URL =
-  'https://www.google.com/maps?q=Studio+Dentistico+Menini+Belluno&output=embed';
+  'https://www.google.com/maps/search/?api=1&query=Via+S.+Gervasio+3%2Fb%2C+32100+Belluno';
+const STUDIO_EMAIL = 'segreteria@studiomenini.it';
+const STUDIO_ADDRESS = 'Via S. Gervasio 3/b, 32100 Belluno (BL)';
 const BEFORE_AFTER_CASES: readonly {
   readonly caption: string;
   readonly layout: BeforeAfterItem['layout'];
@@ -149,7 +153,7 @@ const CASE_INFO_CARDS: readonly CaseInfoCard[] = [
   {
     title: 'Estetica del sorriso su misura',
     description:
-      'Faccette, bonding e sbiancamento professionale per migliorare forma, proporzioni e luminosita` in modo naturale.',
+      'Faccette, bonding e sbiancamento professionale per migliorare forma, proporzioni e luminosità in modo naturale.',
   },
   {
     title: 'Implantologia e protesi fissa',
@@ -177,7 +181,7 @@ const SERVICE_CARD_ITEMS: readonly ServiceCardItem[] = [
     title: 'Faccette dentali',
     shortDescription: 'Faccette personalizzate per un sorriso armonioso e naturale.',
     modalDescription:
-      'Progettiamo faccette su misura per migliorare forma, proporzioni e luminosita` del sorriso mantenendo un risultato naturale. Il trattamento viene pianificato con simulazione estetica e controllo preciso delle finiture.',
+      'Progettiamo faccette su misura per migliorare forma, proporzioni e luminosità del sorriso mantenendo un risultato naturale. Il trattamento viene pianificato con simulazione estetica e controllo preciso delle finiture.',
     imageSrc: '/images/servizi/faccette.webp',
   },
   {
@@ -185,15 +189,15 @@ const SERVICE_CARD_ITEMS: readonly ServiceCardItem[] = [
     title: 'Sbiancamento dentale',
     shortDescription: 'Valorizza il tuo sorriso con trattamenti sbiancanti efficaci.',
     modalDescription:
-      'Utilizziamo protocolli professionali in studio e, quando necessario, supporto domiciliare personalizzato. L obiettivo e` schiarire in sicurezza preservando comfort, sensibilita` e uniformita` cromatica.',
-    imageSrc: '/images/servizi/sbiancamento.png',
+      'Utilizziamo protocolli professionali in studio e, quando necessario, supporto domiciliare personalizzato. L’obiettivo è schiarire in sicurezza preservando comfort, sensibilità e uniformità cromatica.',
+    imageSrc: '/images/servizi/sbiancamento.webp',
   },
   {
     id: 'corone-dentali',
     title: 'Corone dentali',
-    shortDescription: 'Capsule resistenti per ripristinare estetica e funzionalita` dei denti.',
+    shortDescription: 'Capsule resistenti per ripristinare estetica e funzionalità dei denti.',
     modalDescription:
-      'Le corone vengono realizzate con materiali ad alta resa estetica e funzionale per proteggere denti compromessi. Ogni restauro e` calibrato su occlusione, stabilita` e armonia del sorriso.',
+      'Le corone vengono realizzate con materiali ad alta resa estetica e funzionale per proteggere denti compromessi. Ogni restauro è calibrato su occlusione, stabilità e armonia del sorriso.',
     imageSrc: '/images/servizi/corone.png',
   },
   {
@@ -221,15 +225,15 @@ const STUDIO_MODAL_IMAGES: readonly string[] = [
   '/images/studio/5.jpeg',
   '/images/studio/6.jpeg',
   '/images/studio/7.jpeg',
-  '/images/studio/8.png',
-  '/images/studio/9.png',
-  '/images/studio/10.png',
-  '/images/studio/11.png',
-  '/images/studio/12.png',
-  '/images/studio/13.png',
-  '/images/studio/14.png',
-  '/images/studio/15.png',
-  '/images/studio/16.png',
+  '/images/studio/8.webp',
+  '/images/studio/9.webp',
+  '/images/studio/10.webp',
+  '/images/studio/11.webp',
+  '/images/studio/12.webp',
+  '/images/studio/13.webp',
+  '/images/studio/14.webp',
+  '/images/studio/15.webp',
+  '/images/studio/16.webp',
   '/images/studio/17.jpeg',
 ];
 
@@ -268,7 +272,7 @@ const VALUE_PANELS: readonly ValuePanel[] = [
   {
     className: 'value-panel-feature-photo',
     kind: 'photo',
-    imageSrc: '/images/studio/10.png',
+    imageSrc: '/images/studio/10.webp',
     imageAlt: 'Paziente sorridente nello studio',
     imagePosition: 'center center',
   },
@@ -283,7 +287,7 @@ const VALUE_PANELS: readonly ValuePanel[] = [
   {
     className: 'value-panel-photo-a',
     kind: 'photo',
-    imageSrc: '/images/studio/14.png',
+    imageSrc: '/images/studio/14.webp',
     imageAlt: 'Strumenti odontoiatrici',
     imagePosition: 'center center',
   },
@@ -298,7 +302,7 @@ const VALUE_PANELS: readonly ValuePanel[] = [
   {
     className: 'value-panel-photo-b',
     kind: 'photo',
-    imageSrc: '/images/studio/15.png',
+    imageSrc: '/images/studio/15.webp',
     imageAlt: 'Paziente in consulto',
     imagePosition: 'center center',
   },
@@ -348,11 +352,21 @@ type PatientDocument = {
 
 type ChatAuthor = 'patient' | 'secretary' | 'bot';
 
+type ChatAttachment = {
+  readonly kind: 'image' | 'document';
+  readonly name: string;
+  readonly url: string;
+  readonly mimeType: string;
+  readonly sizeLabel: string;
+};
+
 type ChatMessage = {
   readonly id: string;
   readonly author: ChatAuthor;
   readonly timestamp: string;
   readonly body: string;
+  readonly attachment?: ChatAttachment;
+  isUnread?: boolean;
 };
 
 type PatientActivity = {
@@ -402,7 +416,7 @@ const INITIAL_PATIENT_APPOINTMENTS: readonly PatientAppointment[] = [
     id: 'apt-01',
     treatment: 'Controllo periodico e stato igiene',
     dateISO: '2026-05-18',
-    dateLabel: 'Lunedi` 18 maggio 2026',
+    dateLabel: 'Lunedì 18 maggio 2026',
     timeLabel: '10:30',
     doctor: 'Dr. Francesco Menini',
     location: 'Studio Menini - Belluno',
@@ -413,18 +427,18 @@ const INITIAL_PATIENT_APPOINTMENTS: readonly PatientAppointment[] = [
     id: 'apt-02',
     treatment: 'Igiene professionale',
     dateISO: '2026-06-04',
-    dateLabel: 'Giovedi` 4 giugno 2026',
+    dateLabel: 'Giovedì 4 giugno 2026',
     timeLabel: '09:00',
     doctor: 'Dr. Italo Menini',
     location: 'Studio Menini - Belluno',
-    notes: 'Seduta gia` pianificata nel piano di mantenimento annuale.',
+    notes: 'Seduta già pianificata nel piano di mantenimento annuale.',
     status: 'Confermato',
   },
   {
     id: 'apt-03',
     treatment: 'Valutazione estetica sorriso',
     dateISO: '2026-04-21',
-    dateLabel: 'Martedi` 21 aprile 2026',
+    dateLabel: 'Martedì 21 aprile 2026',
     timeLabel: '16:15',
     doctor: 'Dr. Francesco Menini',
     location: 'Studio Menini - Belluno',
@@ -489,7 +503,8 @@ const INITIAL_CHAT_MESSAGES: readonly ChatMessage[] = [
     id: 'chat-03',
     author: 'secretary',
     timestamp: '08:49',
-    body: 'Si`, puoi confermare o annullare direttamente dalla sezione appuntamenti.',
+    body: 'Sì, puoi confermare o annullare direttamente dalla sezione appuntamenti.',
+    isUnread: true,
   },
 ];
 
@@ -554,20 +569,28 @@ export default function DesktopSite() {
   const [patientSecret, setPatientSecret] = useState('');
   const [patientIdentifierError, setPatientIdentifierError] = useState('');
   const [patientSecretError, setPatientSecretError] = useState('');
+  const [patientAuthError, setPatientAuthError] = useState('');
+  const [isPatientAuthPending, setIsPatientAuthPending] = useState(false);
+  const [isPatientDemo, setIsPatientDemo] = useState(false);
   const [privateAreaTab, setPrivateAreaTab] = useState<PrivateAreaTab>('dashboard');
-  const [patientAppointments, setPatientAppointments] = useState<PatientAppointment[]>(() =>
-    copyAppointments(),
-  );
-  const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() => copyChatMessages());
+  const [patientAppointments, setPatientAppointments] = useState<PatientAppointment[]>([]);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [chatDraft, setChatDraft] = useState('');
-  const [chatUnreadCount, setChatUnreadCount] = useState(0);
-  const [, setPatientActivity] = useState<PatientActivity[]>(() => copyPatientActivity());
+  const [chatAttachmentError, setChatAttachmentError] = useState('');
+  const [chatUnreadMarkerId, setChatUnreadMarkerId] = useState<string | null>(null);
+  const [, setPatientActivity] = useState<PatientActivity[]>([]);
   const [appointmentStatusFilter, setAppointmentStatusFilter] = useState<'all' | AppointmentStatus>('all');
   const [appointmentDateFrom, setAppointmentDateFrom] = useState('');
   const [appointmentDateTo, setAppointmentDateTo] = useState('');
+  const [appointmentPage, setAppointmentPage] = useState(0);
+  const [mobileApptsPerPage, setMobileApptsPerPage] = useState(20);
+  const appointmentsListRef = useRef<HTMLDivElement | null>(null);
   const [documentCategoryFilter, setDocumentCategoryFilter] = useState<'all' | string>('all');
   const [documentDateFrom, setDocumentDateFrom] = useState('');
   const [documentDateTo, setDocumentDateTo] = useState('');
+  const [documentPage, setDocumentPage] = useState(0);
+  const [mobileDocsPerPage, setMobileDocsPerPage] = useState(4);
+  const documentsListRef = useRef<HTMLDivElement | null>(null);
   /* Promemoria WA
   const [whatsappDate, setWhatsappDate] = useState('2026-05-18');
   const [whatsappRows, setWhatsappRows] = useState<WhatsappReminderRow[]>(() => copyWhatsappRows());
@@ -575,9 +598,18 @@ export default function DesktopSite() {
   */
   const chatReplyTimeoutRef = useRef<number | null>(null);
   const chatThreadRef = useRef<HTMLDivElement | null>(null);
+  const chatInputRef = useRef<HTMLTextAreaElement | null>(null);
+  const chatDocumentInputRef = useRef<HTMLInputElement | null>(null);
+  const chatImageInputRef = useRef<HTMLInputElement | null>(null);
+  const chatAttachmentUrlsRef = useRef<string[]>([]);
+  const privateAreaTabRef = useRef(privateAreaTab);
+  const chatMessagesRef = useRef(chatMessages);
+  privateAreaTabRef.current = privateAreaTab;
+  chatMessagesRef.current = chatMessages;
   const casesGridRef = useRef<HTMLDivElement | null>(null);
   const contactsSectionRef = useRef<HTMLElement | null>(null);
   const contactsImageRef = useRef<HTMLImageElement | null>(null);
+  const modalCloseButtonRef = useRef<HTMLButtonElement | null>(null);
   const isMobileCasesLayout = useSyncExternalStore(
     subscribeMobileCasesMQ,
     getMobileCasesSnapshot,
@@ -705,7 +737,9 @@ export default function DesktopSite() {
     }
 
     const previousOverflow = document.body.style.overflow;
+    const previouslyFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     document.body.style.overflow = 'hidden';
+    modalCloseButtonRef.current?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -718,6 +752,7 @@ export default function DesktopSite() {
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', onKeyDown);
+      previouslyFocusedElement?.focus();
     };
   }, [activeModal]);
 
@@ -755,15 +790,37 @@ export default function DesktopSite() {
       if (chatReplyTimeoutRef.current) {
         window.clearTimeout(chatReplyTimeoutRef.current);
       }
+      chatAttachmentUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
     };
   }, []);
 
   useEffect(() => {
     if (privateAreaTab !== 'chat') {
+      setChatUnreadMarkerId(null);
       return;
     }
-    setChatUnreadCount(0);
+
+    const firstUnread = chatMessagesRef.current.find((message) => message.isUnread);
+    if (!firstUnread) {
+      return;
+    }
+
+    setChatUnreadMarkerId(firstUnread.id);
+    setChatMessages((messages) =>
+      messages.some((message) => message.isUnread)
+        ? messages.map((message) => (message.isUnread ? { ...message, isUnread: false } : message))
+        : messages,
+    );
   }, [privateAreaTab]);
+
+  useLayoutEffect(() => {
+    const input = chatInputRef.current;
+    if (!input) {
+      return;
+    }
+    input.style.height = 'auto';
+    input.style.height = `${input.scrollHeight}px`;
+  }, [chatDraft, privateAreaTab]);
 
   useEffect(() => {
     if (privateAreaTab !== 'chat') {
@@ -798,8 +855,14 @@ export default function DesktopSite() {
     ]);
   };
 
+  const goToPublicSite = () => {
+    setSiteView('public');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
   const goToPatientLogin = () => {
     setActiveModal(null);
+    setPatientAuthError('');
     setPatientIdentifierError('');
     setPatientSecretError('');
     setSiteView('private-login');
@@ -807,12 +870,7 @@ export default function DesktopSite() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  const goToPublicSite = () => {
-    setSiteView('public');
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  };
-
-  const handlePatientLogin = (event: FormEvent<HTMLFormElement>) => {
+  const handlePatientLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const normalizedIdentifier = patientIdentifier.trim();
     let isValid = true;
@@ -835,29 +893,71 @@ export default function DesktopSite() {
       return;
     }
 
-    setPatientIdentifier(normalizedIdentifier);
-    setSiteView('private-dashboard');
-    setPrivateAreaTab('dashboard');
-    registerPatientActivity('Accesso area riservata effettuato.');
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    setPatientAuthError('');
+    setIsPatientAuthPending(true);
+
+    try {
+      const isDevelopmentPreview = import.meta.env.DEV && normalizedIdentifier.toLowerCase() === 'demo' && patientSecret === 'demo';
+      if (isDevelopmentPreview) {
+        setPatientAppointments(copyAppointments());
+        setChatMessages(copyChatMessages());
+        setPatientActivity(copyPatientActivity());
+        setIsPatientDemo(true);
+      } else {
+        await loginPatient(normalizedIdentifier, patientSecret);
+        await getPatientPortal();
+        setPatientAppointments([]);
+        setChatMessages([]);
+        setPatientActivity([]);
+        setIsPatientDemo(false);
+      }
+
+      setPatientIdentifier(normalizedIdentifier);
+      setPatientSecret('');
+      setSiteView('private-dashboard');
+      setPrivateAreaTab('dashboard');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    } catch (error) {
+      if (error instanceof PatientApiError && error.code === 'PATIENT_API_NOT_CONFIGURED') {
+        setPatientAuthError('L’area pazienti è in fase di attivazione. Per assistenza, contatta la segreteria.');
+      } else if (error instanceof PatientApiError && error.status === 401) {
+        setPatientAuthError('Codice paziente o password non corretti.');
+      } else {
+        setPatientAuthError('Non è possibile accedere in questo momento. Riprova più tardi o contatta la segreteria.');
+      }
+    } finally {
+      setIsPatientAuthPending(false);
+    }
   };
 
-  const handlePatientLogout = () => {
+  const handlePatientLogout = async () => {
+    if (!isPatientDemo) {
+      try {
+        await logoutPatient();
+      } catch {
+        // La rimozione dello stato locale deve comunque consentire l'uscita dall'interfaccia.
+      }
+    }
     setPatientSecret('');
+    setPatientAuthError('');
     setPatientIdentifierError('');
     setPatientSecretError('');
     setPrivateAreaTab('dashboard');
-    setPatientAppointments(copyAppointments());
-    setChatMessages(copyChatMessages());
+    setPatientAppointments([]);
+    chatAttachmentUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    chatAttachmentUrlsRef.current = [];
+    setChatMessages([]);
     setChatDraft('');
-    setChatUnreadCount(0);
+    setChatAttachmentError('');
+    setChatUnreadMarkerId(null);
     setAppointmentStatusFilter('all');
     setAppointmentDateFrom('');
     setAppointmentDateTo('');
     setDocumentCategoryFilter('all');
     setDocumentDateFrom('');
     setDocumentDateTo('');
-    setPatientActivity(copyPatientActivity());
+    setPatientActivity([]);
+    setIsPatientDemo(false);
     /* Promemoria WA: setWhatsappRows(copyWhatsappRows()); setWhatsappBatchStatus('idle'); */
     setSiteView('private-login');
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -873,9 +973,9 @@ export default function DesktopSite() {
     registerPatientActivity(`Appuntamento ${actionLabel} dal paziente.`);
   };
 
-  const sendChatMessage = (body: string, author: ChatAuthor = 'patient') => {
+  const sendChatMessage = (body: string, author: ChatAuthor = 'patient', attachment?: ChatAttachment) => {
     const trimmed = body.trim();
-    if (!trimmed) {
+    if (!trimmed && !attachment) {
       return;
     }
 
@@ -886,12 +986,58 @@ export default function DesktopSite() {
         author,
         timestamp: getCurrentTimeLabel(),
         body: trimmed,
+        attachment,
+        isUnread: author !== 'patient' && privateAreaTabRef.current !== 'chat',
       },
     ]);
+  };
 
-    if (author !== 'patient' && privateAreaTab !== 'chat') {
-      setChatUnreadCount((previous) => previous + 1);
+  const formatChatFileSize = (bytes: number) => {
+    if (bytes < 1024) {
+      return `${bytes} B`;
     }
+    if (bytes < 1024 * 1024) {
+      return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    }
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  };
+
+  const handleChatAttachmentPick = (kind: 'image' | 'document', file: File | undefined) => {
+    if (!file) {
+      return;
+    }
+
+    const extension = file.name.includes('.') ? file.name.split('.').pop()?.toLowerCase() ?? '' : '';
+    const imageExtensions = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'heic', 'heif']);
+    const documentExtensions = new Set(['pdf', 'doc', 'docx', 'txt', 'rtf', 'odt']);
+    const isSafeImage = (file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'image/webp' || file.type === 'image/gif' || file.type === 'image/heic' || file.type === 'image/heif' || (file.type === '' && imageExtensions.has(extension))) && extension !== 'svg';
+    const isDocument = documentExtensions.has(extension) || file.type === 'application/pdf' || file.type === 'text/plain' || file.type === 'application/msword' || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || file.type === 'application/rtf' || file.type === 'application/vnd.oasis.opendocument.text';
+    const maxBytes = 8 * 1024 * 1024;
+
+    if (kind === 'image' && !isSafeImage) {
+      setChatAttachmentError('Seleziona una foto JPG, PNG, WEBP o GIF.');
+      return;
+    }
+    if (kind === 'document' && !isDocument) {
+      setChatAttachmentError('Seleziona un PDF o un documento di testo.');
+      return;
+    }
+    if (file.size <= 0 || file.size > maxBytes) {
+      setChatAttachmentError('Il file deve pesare meno di 8 MB.');
+      return;
+    }
+
+    const url = URL.createObjectURL(file);
+    chatAttachmentUrlsRef.current.push(url);
+    setChatAttachmentError('');
+    sendChatMessage('', 'patient', {
+      kind,
+      name: file.name,
+      url,
+      mimeType: file.type || (kind === 'image' ? 'image/jpeg' : 'application/octet-stream'),
+      sizeLabel: formatChatFileSize(file.size),
+    });
+    registerPatientActivity(kind === 'image' ? `Immagine inviata in chat: ${file.name}.` : `Documento inviato in chat: ${file.name}.`);
   };
 
   const handleChatSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -907,16 +1053,11 @@ export default function DesktopSite() {
 
     chatReplyTimeoutRef.current = window.setTimeout(() => {
       sendChatMessage(
-        'Risponditore automatico: abbiamo ricevuto il tuo messaggio. Se la segreteria non e` disponibile, risponderemo appena possibile.',
+        'Risponditore automatico: abbiamo ricevuto il tuo messaggio. Se la segreteria non è disponibile, risponderemo appena possibile.',
         'bot',
       );
       registerPatientActivity('Risponditore automatico: inviato feedback in chat.');
     }, 700);
-  };
-
-  const handleChatAttachment = (attachmentType: 'documento' | 'immagine') => {
-    sendChatMessage(`Allegato ${attachmentType} inviato in chat.`, 'patient');
-    registerPatientActivity(`Allegato ${attachmentType} inviato al canale segreteria.`);
   };
 
   /* Promemoria WA
@@ -951,7 +1092,11 @@ export default function DesktopSite() {
 
   const confirmedAppointments = patientAppointments.filter((appointment) => appointment.status === 'Confermato');
   const pendingAppointments = patientAppointments.filter((appointment) => appointment.status === 'Da confermare');
-  const carePlanCompletedCount = 1;
+  const carePlanCompletedCount = isPatientDemo ? 1 : 0;
+  const chatUnreadCount = chatMessages.reduce((count, message) => count + (message.isUnread ? 1 : 0), 0);
+  const unreadDividerIndex = chatUnreadMarkerId
+    ? chatMessages.findIndex((message) => message.id === chatUnreadMarkerId)
+    : chatMessages.findIndex((message) => message.isUnread);
   // Promemoria WA: const selectedWhatsappRecipients = whatsappRows.filter((row) => row.sendReminder && row.isConfirmed).length;
   const visibleAppointments = patientAppointments.filter((appointment) => {
     const matchesStatus =
@@ -960,6 +1105,14 @@ export default function DesktopSite() {
     const matchesTo = appointmentDateTo ? appointment.dateISO <= appointmentDateTo : true;
     return matchesStatus && matchesFrom && matchesTo;
   });
+  const mobileAppointmentPageCount = Math.max(1, Math.ceil(visibleAppointments.length / Math.max(1, mobileApptsPerPage)));
+  const currentAppointmentPage = Math.min(appointmentPage, mobileAppointmentPageCount - 1);
+  const pagedAppointments = isMobileCasesLayout
+    ? visibleAppointments.slice(
+        currentAppointmentPage * mobileApptsPerPage,
+        currentAppointmentPage * mobileApptsPerPage + mobileApptsPerPage,
+      )
+    : visibleAppointments;
   const visibleDocuments = PATIENT_DOCUMENTS.filter((document) => {
     const matchesCategory =
       documentCategoryFilter === 'all' ? true : document.category === documentCategoryFilter;
@@ -968,6 +1121,146 @@ export default function DesktopSite() {
     return matchesCategory && matchesFrom && matchesTo;
   });
   const documentCategories = Array.from(new Set(PATIENT_DOCUMENTS.map((document) => document.category)));
+  const mobileDocumentPageCount = Math.max(1, Math.ceil(visibleDocuments.length / Math.max(1, mobileDocsPerPage)));
+  const currentDocumentPage = Math.min(documentPage, mobileDocumentPageCount - 1);
+  const pagedDocuments = isMobileCasesLayout
+    ? visibleDocuments.slice(
+        currentDocumentPage * mobileDocsPerPage,
+        currentDocumentPage * mobileDocsPerPage + mobileDocsPerPage,
+      )
+    : visibleDocuments;
+
+  useEffect(() => {
+    setAppointmentPage(0);
+  }, [appointmentStatusFilter, appointmentDateFrom, appointmentDateTo]);
+
+  useEffect(() => {
+    setDocumentPage(0);
+  }, [documentCategoryFilter, documentDateFrom, documentDateTo]);
+
+  useLayoutEffect(() => {
+    if (!isMobileCasesLayout || privateAreaTab !== 'appointments') {
+      return;
+    }
+
+    const list = appointmentsListRef.current;
+    if (!list) {
+      return;
+    }
+
+    const parseGap = (value: string) => (value && value !== 'normal' ? Number.parseFloat(value) || 0 : 0);
+
+    const measure = () => {
+      const layout = list.parentElement;
+      const filter = layout?.querySelector<HTMLElement>('.patient-filter-row-visits');
+      const cards = [...list.querySelectorAll<HTMLElement>('.patient-appointment-card')];
+      if (!layout || !filter || cards.length === 0) {
+        return;
+      }
+
+      const layoutHeight = layout.clientHeight;
+      if (layoutHeight <= 0) {
+        return;
+      }
+
+      const layoutGap = parseGap(window.getComputedStyle(layout).rowGap);
+      const cardGap = parseGap(window.getComputedStyle(list).rowGap);
+      const filterHeight = filter.getBoundingClientRect().height;
+      const pager = layout.querySelector<HTMLElement>('.patient-visits-pager');
+      const pagerHeight = pager?.getBoundingClientRect().height ?? 32;
+      const heights = cards.map((card) => card.getBoundingClientRect().height).filter((height) => height > 0);
+      if (heights.length === 0) {
+        return;
+      }
+
+      const fitCount = (reservePager: boolean) => {
+        const reserved = filterHeight + layoutGap + (reservePager ? pagerHeight + layoutGap : 0);
+        const available = layoutHeight - reserved;
+        let used = 0;
+        let count = 0;
+        for (const height of heights) {
+          const next = used + (count > 0 ? cardGap : 0) + height;
+          if (count > 0 && next > available + 0.5) {
+            break;
+          }
+          used = next;
+          count += 1;
+        }
+        return Math.max(1, count);
+      };
+
+      const total = Number(list.dataset.total || '0');
+      const withoutPager = fitCount(false);
+      const next = total > withoutPager ? fitCount(true) : withoutPager;
+      setMobileApptsPerPage((current) => (current === next ? current : next));
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    const layout = list.parentElement;
+    observer.observe(list);
+    if (layout) {
+      observer.observe(layout);
+    }
+    return () => observer.disconnect();
+  }, [isMobileCasesLayout, privateAreaTab, visibleAppointments.length]);
+
+  useLayoutEffect(() => {
+    if (!isMobileCasesLayout || privateAreaTab !== 'documents') {
+      return;
+    }
+
+    const list = documentsListRef.current;
+    if (!list) {
+      return;
+    }
+
+    const parseGap = (value: string) => (value && value !== 'normal' ? Number.parseFloat(value) || 0 : 0);
+
+    const measure = () => {
+      const layout = list.parentElement;
+      const filter = layout?.querySelector<HTMLElement>('.patient-filter-row-docs');
+      const card = list.querySelector<HTMLElement>('.patient-document-card');
+      if (!layout || !filter || !card) {
+        return;
+      }
+
+      const cardHeight = card.getBoundingClientRect().height;
+      const layoutHeight = layout.clientHeight;
+      if (cardHeight <= 0 || layoutHeight <= 0) {
+        return;
+      }
+
+      const layoutGap = parseGap(window.getComputedStyle(layout).rowGap);
+      const cardGap = parseGap(window.getComputedStyle(list).rowGap);
+      const filterHeight = filter.getBoundingClientRect().height;
+      const pager = layout.querySelector<HTMLElement>('.patient-docs-pager');
+      const pagerHeight = pager?.getBoundingClientRect().height ?? 32;
+      const total = Number(list.dataset.total || '0');
+
+      const fitCount = (reservePager: boolean) => {
+        const reserved = filterHeight + layoutGap + (reservePager ? pagerHeight + layoutGap : 0);
+        const available = layoutHeight - reserved;
+        if (available < cardHeight) {
+          return 1;
+        }
+        return Math.max(1, Math.floor((available + cardGap + 0.5) / (cardHeight + cardGap)));
+      };
+
+      const withoutPager = fitCount(false);
+      const next = total > withoutPager ? fitCount(true) : withoutPager;
+      setMobileDocsPerPage((current) => (current === next ? current : next));
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    const layout = list.parentElement;
+    observer.observe(list);
+    if (layout) {
+      observer.observe(layout);
+    }
+    return () => observer.disconnect();
+  }, [isMobileCasesLayout, privateAreaTab, visibleDocuments.length]);
   const isPrivateArea = siteView !== 'public';
 
   const visibleCaseItems = isMobileCasesLayout ? BEFORE_AFTER_ITEMS.slice(0, 15) : BEFORE_AFTER_ITEMS;
@@ -1029,11 +1322,11 @@ export default function DesktopSite() {
       >
         <div className="case-media">
           <figure className="case-half">
-            <img src={item.beforeSrc} alt={`Prima trattamento ${index + 1}`} />
+            <img src={item.beforeSrc} alt={`Prima trattamento ${index + 1}`} loading="lazy" decoding="async" />
             <figcaption className="case-label">Prima</figcaption>
           </figure>
           <figure className="case-half">
-            <img src={item.afterSrc} alt={`Dopo trattamento ${index + 1}`} />
+            <img src={item.afterSrc} alt={`Dopo trattamento ${index + 1}`} loading="lazy" decoding="async" />
             <figcaption className="case-label">Dopo</figcaption>
           </figure>
         </div>
@@ -1043,7 +1336,11 @@ export default function DesktopSite() {
   };
 
   return (
-    <div className={`desktop-root${isPrivateArea ? ' private-app-shell' : ''}`}>
+    <div
+      className={`desktop-root${isPrivateArea ? ' private-app-shell' : ''}${
+        siteView === 'private-login' ? ' private-login-view' : ''
+      }`}
+    >
       <div className="site">
         {siteView === 'public' ? (
           <>
@@ -1064,17 +1361,23 @@ export default function DesktopSite() {
                   aria-hidden="true"
                 />
               </a>
-              <nav className="center-nav">
-                <a href="#services">Servizi</a>
-                <a href="#cases">Cosa facciamo</a>
-                <a href="#values">Valori</a>
+              <nav className="center-nav" aria-label="Navigazione principale">
+                <a href="#services"><span>Servizi</span></a>
+                <a href="#cases"><span>Cosa facciamo</span></a>
+                <a href="#values"><span>Valori</span></a>
               </nav>
               <div className="nav-right">
-                <button type="button" className="btn btn-light patient-nav-button" onClick={goToPatientLogin}>
-                  Area pazienti
+                <button
+                  type="button"
+                  className="btn btn-light patient-nav-button"
+                  onClick={goToPatientLogin}
+                >
+                  <span className="nav-label-full">Area pazienti</span>
+                  <span className="nav-label-compact">Pazienti</span>
                 </button>
                 <a className="btn btn-dark" href="#contacts">
-                  Contattaci
+                  <span className="nav-label-full">Contattaci</span>
+                  <span className="nav-label-compact">Contatti</span>
                 </a>
               </div>
             </div>
@@ -1104,7 +1407,9 @@ export default function DesktopSite() {
                 <img
                   className="hero-image"
                   src="/images/generated/hero/hero-main.webp"
-                  alt="Hero"
+                  alt="Paziente sorridente"
+                  fetchPriority="high"
+                  decoding="async"
                 />
               </div>
             </div>
@@ -1172,7 +1477,9 @@ export default function DesktopSite() {
             >
               <img
                 src="/images/studio/3.jpeg"
-                alt="Servizi"
+                alt="Ambiente dello Studio Dentistico Menini"
+                loading="lazy"
+                decoding="async"
               />
               <span className="service-image-arrow">↗</span>
             </div>
@@ -1185,8 +1492,6 @@ export default function DesktopSite() {
             <h2 className="title-xl reveal-on-scroll">La nostra clinica</h2>
             <p className="copy reveal-on-scroll" style={{ ['--stagger' as string]: '120ms' } as CSSProperties}>
               Uno spazio pensato per unire tecnologia, attenzione al paziente e precisione operativa.
-              <br />
-              Anche qui la struttura riprende il reference con un collage fotografico dinamico e call to action sovrapposta.
             </p>
 
             <div className="clinic-collage">
@@ -1198,17 +1503,18 @@ export default function DesktopSite() {
                       className="clinic-photo clinic-photo-2 clinic-map-card reveal-on-scroll"
                       style={{ ['--stagger' as string]: `${90 + index * 45}ms` } as CSSProperties}
                     >
-                      <div className="clinic-map-embed-wrap">
-                        <iframe
-                          className="clinic-map-embed"
-                          title="Mappa Studio Dentistico Menini"
-                          src={GOOGLE_MAPS_EMBED_URL}
-                          loading="lazy"
-                          referrerPolicy="no-referrer-when-downgrade"
-                        />
-                      </div>
+                      <a
+                        className="clinic-map-embed-wrap clinic-map-open-link"
+                        href={GOOGLE_MAPS_URL}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label="Apri la mappa dello Studio Dentistico Menini in Google Maps"
+                      >
+                        <span aria-hidden="true">↗</span>
+                        <span>Apri la mappa</span>
+                      </a>
                       <div className="clinic-map-details">
-                        <p className="clinic-map-address">Via S. Gervasio, 3, 32100 Belluno BL</p>
+                        <p className="clinic-map-address">{STUDIO_ADDRESS}</p>
                         <a className="btn btn-light clinic-map-cta" href="#contacts">
                           Contattaci
                         </a>
@@ -1226,6 +1532,8 @@ export default function DesktopSite() {
                     <img
                       src={item.src}
                       alt={item.alt}
+                      loading="lazy"
+                      decoding="async"
                       style={item.objectPosition ? { objectPosition: item.objectPosition } : undefined}
                     />
                   </figure>
@@ -1265,7 +1573,7 @@ export default function DesktopSite() {
                     <p className="case-cta-eyebrow">Vuoi un risultato simile?</p>
                     <h3 className="case-cta-title">Prenota una valutazione personalizzata</h3>
                     <p className="case-cta-copy">
-                      Ti guidiamo nella scelta del trattamento piu` adatto al tuo sorriso.
+                      Ti guidiamo nella scelta del trattamento più adatto al tuo sorriso.
                     </p>
                     <a className="btn btn-dark case-cta-button" href="#contacts">
                       Contattaci
@@ -1297,6 +1605,8 @@ export default function DesktopSite() {
                       <img
                         src={panel.imageSrc}
                         alt={panel.imageAlt}
+                        loading="lazy"
+                        decoding="async"
                         style={{
                           objectPosition: panel.imagePosition ?? 'center center',
                         }}
@@ -1360,11 +1670,15 @@ export default function DesktopSite() {
                     type="button"
                     className="faq-question"
                     onClick={() => handleFaqClick(index)}
+                    aria-expanded={faqOpenIndex === index}
+                    aria-controls={`faq-answer-${index}`}
                   >
                     <span>{item.question}</span>
                     <span className="faq-icon">+</span>
                   </button>
-                  <div className="faq-answer">{item.answer}</div>
+                  <div id={`faq-answer-${index}`} className="faq-answer">
+                    {item.answer}
+                  </div>
                 </div>
               ))}
             </div>
@@ -1377,7 +1691,9 @@ export default function DesktopSite() {
               <img
                 ref={contactsImageRef}
                 src="/images/studio/5.jpeg"
-                alt="Contatti studio"
+                alt="Interno dello Studio Dentistico Menini"
+                loading="lazy"
+                decoding="async"
               />
             </div>
             <div className="book-panel">
@@ -1385,20 +1701,14 @@ export default function DesktopSite() {
               <div className="contact-box">
                 <div className="contact-list">
                   <article className="contact-pill">
-                    <p className="contact-pill-label">Centralino</p>
-                    <a className="contact-pill-value" href="tel:+390000000000">
-                      +39 000 0000000
-                    </a>
-                  </article>
-                  <article className="contact-pill">
                     <p className="contact-pill-label">E-mail studio</p>
-                    <a className="contact-pill-value" href="mailto:info@studiodentisticomenini.it">
-                      info@studiodentisticomenini.it
+                    <a className="contact-pill-value" href={`mailto:${STUDIO_EMAIL}`}>
+                      {STUDIO_EMAIL}
                     </a>
                   </article>
                   <article className="contact-pill">
                     <p className="contact-pill-label">Indirizzo</p>
-                    <span className="contact-pill-value">Studio Dentistico Menini, Belluno</span>
+                    <span className="contact-pill-value">{STUDIO_ADDRESS}</span>
                   </article>
                 </div>
                 <a className="submit contact-cta" href={GOOGLE_MAPS_URL} target="_blank" rel="noreferrer">
@@ -1414,11 +1724,9 @@ export default function DesktopSite() {
             <div className="footer-top">
               <div className="footer-col">
                 <h4>Contatti studio</h4>
-                <p>Centralino</p>
-                <a href="tel:+390000000000">+39 000 0000000</a>
                 <p>E-mail studio</p>
-                <a href="mailto:info@studiodentisticomenini.it">info@studiodentisticomenini.it</a>
-                <p>Studio Dentistico Menini, Belluno</p>
+                <a href={`mailto:${STUDIO_EMAIL}`}>{STUDIO_EMAIL}</a>
+                <p>{STUDIO_ADDRESS}</p>
               </div>
 
               <div className="footer-col">
@@ -1433,10 +1741,8 @@ export default function DesktopSite() {
               </div>
 
               <div className="footer-col">
-                <h4>Policy</h4>
-                <a href="#">Privacy policy</a>
-                <a href="#">T&amp;C</a>
-                <a href="#">Cookie policy</a>
+                <h4>Informative</h4>
+                <p>Privacy e cookie policy saranno pubblicate prima della messa online.</p>
               </div>
             </div>
 
@@ -1453,7 +1759,8 @@ export default function DesktopSite() {
               className="site-modal"
               role="dialog"
               aria-modal="true"
-              aria-label={activeModal.title}
+              aria-labelledby="site-modal-title"
+              aria-describedby="site-modal-description"
               onClick={(event) => event.stopPropagation()}
             >
               <button
@@ -1461,11 +1768,14 @@ export default function DesktopSite() {
                 className="site-modal-close"
                 aria-label="Chiudi modale"
                 onClick={() => setActiveModal(null)}
+                ref={modalCloseButtonRef}
               >
                 ×
               </button>
               <p className="site-modal-eyebrow">{activeModal.category}</p>
-              <h3 className="site-modal-title">{activeModal.title}</h3>
+              <h3 id="site-modal-title" className="site-modal-title">
+                {activeModal.title}
+              </h3>
               <div className="site-modal-mosaic" aria-hidden="true">
                 {activeModal.images.map((image, index) => (
                   <figure
@@ -1476,7 +1786,9 @@ export default function DesktopSite() {
                   </figure>
                 ))}
               </div>
-              <p className="site-modal-copy">{activeModal.description}</p>
+              <p id="site-modal-description" className="site-modal-copy">
+                {activeModal.description}
+              </p>
             </div>
           </div>
         ) : null}
@@ -1505,46 +1817,36 @@ export default function DesktopSite() {
                       aria-hidden="true"
                     />
                   </button>
-                  <nav className="center-nav patient-top-nav">
+                  <nav className="center-nav patient-top-nav" aria-label="Navigazione area pazienti">
                     {PRIVATE_NAV_ITEMS.map((item) => (
                       <button
                         key={item.key}
                         type="button"
                         className={`patient-top-nav-button${privateAreaTab === item.key ? ' is-active' : ''}`}
                         onClick={() => setPrivateAreaTab(item.key)}
+                        aria-current={privateAreaTab === item.key ? 'page' : undefined}
                       >
-                        {item.label}
+                        <span className="patient-nav-label-full">{item.label}</span>
+                        <span className="patient-nav-label-compact">
+                          {item.key === 'dashboard'
+                            ? 'Home'
+                            : item.key === 'appointments'
+                              ? 'Visite'
+                              : item.key === 'documents'
+                                ? 'Docs'
+                                : 'Chat'}
+                        </span>
+                        {item.key === 'chat' && chatUnreadCount > 0 ? (
+                          <span className="patient-nav-unread">{chatUnreadCount}</span>
+                        ) : null}
                       </button>
                     ))}
                   </nav>
                   <div className="nav-right">
                     {siteView === 'private-dashboard' ? (
-                      <>
-                        <button
-                          type="button"
-                          className="patient-bell-button"
-                          aria-label="Apri chat segreteria"
-                          onClick={() => {
-                            setPrivateAreaTab('chat');
-                            setChatUnreadCount(0);
-                          }}
-                        >
-                          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                            <path
-                              d="M15 17h5l-1.4-1.4a2 2 0 0 1-.6-1.42V11a6 6 0 1 0-12 0v3.18a2 2 0 0 1-.6 1.42L4 17h5m6 0H9m6 0a3 3 0 1 1-6 0"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="1.8"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                          {chatUnreadCount > 0 ? <span className="patient-bell-badge">{chatUnreadCount}</span> : null}
-                        </button>
-                        <button type="button" className="btn btn-dark" onClick={handlePatientLogout}>
-                          Logout
-                        </button>
-                      </>
+                      <button type="button" className="btn btn-dark" onClick={handlePatientLogout}>
+                        Logout
+                      </button>
                     ) : (
                       <button type="button" className="btn btn-light patient-nav-button" onClick={goToPublicSite}>
                         Torna al sito
@@ -1644,8 +1946,10 @@ export default function DesktopSite() {
                             </p>
                           ) : null}
 
-                          <button type="submit" className="btn btn-dark patient-auth-submit">
-                            Login
+                          {patientAuthError ? <p className="patient-auth-error" role="alert">{patientAuthError}</p> : null}
+
+                          <button type="submit" className="btn btn-dark patient-auth-submit" disabled={isPatientAuthPending}>
+                            {isPatientAuthPending ? 'Accesso in corso…' : 'Login'}
                           </button>
 
                           <p className="patient-auth-assist">Problemi di accesso? Contatta la segreteria.</p>
@@ -1662,24 +1966,36 @@ export default function DesktopSite() {
                     <div className="container patient-dashboard-hero-grid">
                       <article className="patient-dashboard-card reveal-on-scroll">
                         <p className="offers-eyebrow">Area paziente attiva</p>
-                        <h1 className="offers-title patient-dashboard-title">Benvenuto nella tua area riservata</h1>
+                        <h1 className="offers-title patient-dashboard-title">
+                          <span className="patient-dashboard-title-line patient-dashboard-title-lead">Benvenuto nella tua</span>
+                          <span className="patient-dashboard-title-line patient-dashboard-title-accent">area riservata</span>
+                        </h1>
                         <p className="offers-copy">
-                          Tutte le informazioni cliniche principali sono centralizzate: appuntamenti, piano cure,
-                          documenti e comunicazioni con la segreteria.
+                          Appuntamenti, piano cure, documenti e comunicazioni con la segreteria saranno mostrati qui
+                          attraverso il collegamento sicuro con i sistemi dello studio.
                         </p>
                       </article>
                       <div className="patient-kpi-grid">
                         <article className="patient-kpi-card reveal-on-scroll" style={{ ['--stagger' as string]: '80ms' } as CSSProperties}>
-                          <p>Appuntamenti confermati</p>
+                          <p>
+                            <span className="patient-kpi-label-full">Appuntamenti confermati</span>
+                            <span className="patient-kpi-label-mobile">Appuntamenti</span>
+                          </p>
                           <strong>{confirmedAppointments.length}</strong>
                         </article>
                         <article className="patient-kpi-card reveal-on-scroll" style={{ ['--stagger' as string]: '120ms' } as CSSProperties}>
-                          <p>Da confermare</p>
+                          <p>
+                            <span className="patient-kpi-label-full">Da confermare</span>
+                            <span className="patient-kpi-label-mobile">Da confermare</span>
+                          </p>
                           <strong>{pendingAppointments.length}</strong>
                         </article>
                         <article className="patient-kpi-card reveal-on-scroll" style={{ ['--stagger' as string]: '160ms' } as CSSProperties}>
-                          <p>Step piano cure completati</p>
-                          <strong>{carePlanCompletedCount}/3</strong>
+                          <p>
+                            <span className="patient-kpi-label-full">Step piano cure completati</span>
+                            <span className="patient-kpi-label-mobile">Piano cure</span>
+                          </p>
+                          <strong>{isPatientDemo ? `${carePlanCompletedCount}/3` : '—'}</strong>
                         </article>
                       </div>
                     </div>
@@ -1698,16 +2014,20 @@ export default function DesktopSite() {
                             <div className="patient-feature-content">
                               <p className="patient-feature-tag patient-feature-tag-chat">Comunicazione</p>
                               <h3>
-                                Chat segreteria
+                                {isPatientDemo ? 'Chat segreteria' : 'Comunicazioni'}
                                 <br />
-                                attiva
+                                {isPatientDemo ? 'attiva' : 'in attivazione'}
                               </h3>
-                              <p className="patient-feature-copy-single-line">Chat in tempo reale con risposta automatica.</p>
+                              <p className="patient-feature-copy-single-line">
+                                {isPatientDemo
+                                  ? 'Chat in tempo reale con risposta automatica.'
+                                  : 'Il collegamento ai messaggi sarà disponibile con la sincronizzazione dei dati.'}
+                              </p>
                               <button type="button" className="patient-flow-button patient-flow-button-green" onClick={() => setPrivateAreaTab('chat')}>
                                 <svg className="patient-flow-arrow patient-flow-arrow-left" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                   <path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                                 </svg>
-                                <span className="patient-flow-label">Apri chat</span>
+                                <span className="patient-flow-label">Vai ai messaggi</span>
                                 <span className="patient-flow-orb" aria-hidden="true" />
                                 <svg className="patient-flow-arrow patient-flow-arrow-right" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                   <path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -1720,8 +2040,12 @@ export default function DesktopSite() {
                             <div className="patient-feature-overlay patient-feature-overlay-docs" />
                             <div className="patient-feature-content">
                               <p className="patient-feature-tag patient-feature-tag-docs">Documenti</p>
-                              <h3>Archivio clinico disponibile</h3>
-                              <p className="patient-feature-copy-single-line">{PATIENT_DOCUMENTS.length} documenti pronti: referti e istruzioni.</p>
+                              <h3>{isPatientDemo ? 'Archivio clinico disponibile' : 'Documenti in attivazione'}</h3>
+                              <p className="patient-feature-copy-single-line">
+                                {isPatientDemo
+                                  ? `${PATIENT_DOCUMENTS.length} documenti pronti: referti e istruzioni.`
+                                  : 'Referti e istruzioni appariranno qui al termine della sincronizzazione.'}
+                              </p>
                               <button type="button" className="patient-flow-button patient-flow-button-blue" onClick={() => setPrivateAreaTab('documents')}>
                                 <svg className="patient-flow-arrow patient-flow-arrow-left" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                   <path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -1739,7 +2063,7 @@ export default function DesktopSite() {
 
                       {privateAreaTab === 'appointments' ? (
                         <div className="patient-appointments-layout">
-                          <div className="patient-filter-row">
+                          <div className="patient-filter-row patient-filter-row-visits">
                             <label>
                               Stato
                               <select
@@ -1772,42 +2096,67 @@ export default function DesktopSite() {
                               />
                             </label>
                           </div>
-                          {visibleAppointments.map((appointment) => (
-                            <article key={appointment.id} className="patient-appointment-card">
-                              <div className="patient-appointment-head">
-                                <h3>{appointment.treatment}</h3>
-                                <span className={`patient-status-badge patient-status-${appointment.status.toLowerCase().replace(/\s+/g, '-')}`}>
-                                  {appointment.status}
-                                </span>
-                              </div>
-                              <p>{appointment.dateLabel} alle {appointment.timeLabel}</p>
-                              <p>{appointment.doctor}</p>
-                              <p>{appointment.location}</p>
-                              <p>{appointment.notes}</p>
-                              {(appointment.status === 'Da confermare' || appointment.status === 'Confermato') ? (
-                                <div className="patient-appointment-actions">
-                                  {appointment.status !== 'Confermato' ? (
+                          <div className="patient-appointments-list" ref={appointmentsListRef} data-total={visibleAppointments.length}>
+                            {pagedAppointments.map((appointment) => (
+                              <article key={appointment.id} className="patient-appointment-card">
+                                <div className="patient-appointment-head">
+                                  <h3>{appointment.treatment}</h3>
+                                  <span className={`patient-status-badge patient-status-${appointment.status.toLowerCase().replace(/\s+/g, '-')}`}>
+                                    {appointment.status}
+                                  </span>
+                                </div>
+                                <p className="patient-appointment-when">{appointment.dateLabel} alle {appointment.timeLabel}</p>
+                                <div className="patient-appointment-meta">
+                                  <p>{appointment.doctor}</p>
+                                  <p>{appointment.location}</p>
+                                </div>
+                                <p className="patient-appointment-notes">{appointment.notes}</p>
+                                {(appointment.status === 'Da confermare' || appointment.status === 'Confermato') ? (
+                                  <div className="patient-appointment-actions">
+                                    {appointment.status !== 'Confermato' ? (
+                                      <button
+                                        type="button"
+                                        className="btn btn-dark"
+                                        onClick={() => updateAppointmentStatus(appointment.id, 'Confermato')}
+                                      >
+                                        Conferma appuntamento
+                                      </button>
+                                    ) : null}
                                     <button
                                       type="button"
-                                      className="btn btn-dark"
-                                      onClick={() => updateAppointmentStatus(appointment.id, 'Confermato')}
+                                      className="btn btn-light"
+                                      onClick={() => updateAppointmentStatus(appointment.id, 'Annullato')}
                                     >
-                                      Conferma appuntamento
+                                      Annulla appuntamento
                                     </button>
-                                  ) : null}
-                                  <button
-                                    type="button"
-                                    className="btn btn-light"
-                                    onClick={() => updateAppointmentStatus(appointment.id, 'Annullato')}
-                                  >
-                                    Annulla appuntamento
-                                  </button>
-                                </div>
-                              ) : null}
-                            </article>
-                          ))}
-                          {visibleAppointments.length === 0 ? (
-                            <p className="patient-empty-state">Nessun appuntamento nel filtro selezionato.</p>
+                                  </div>
+                                ) : null}
+                              </article>
+                            ))}
+                            {visibleAppointments.length === 0 ? (
+                              <p className="patient-empty-state">Nessun appuntamento nel filtro selezionato.</p>
+                            ) : null}
+                          </div>
+                          {isMobileCasesLayout && visibleAppointments.length > mobileApptsPerPage ? (
+                            <nav className="patient-visits-pager" aria-label="Pagine visite">
+                              <button
+                                type="button"
+                                onClick={() => setAppointmentPage(Math.max(0, currentAppointmentPage - 1))}
+                                disabled={currentAppointmentPage === 0}
+                              >
+                                Indietro
+                              </button>
+                              <span>
+                                {currentAppointmentPage + 1} / {mobileAppointmentPageCount}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setAppointmentPage(Math.min(mobileAppointmentPageCount - 1, currentAppointmentPage + 1))}
+                                disabled={currentAppointmentPage >= mobileAppointmentPageCount - 1}
+                              >
+                                Avanti
+                              </button>
+                            </nav>
                           ) : null}
                         </div>
                       ) : null}
@@ -1846,39 +2195,64 @@ export default function DesktopSite() {
                               />
                             </label>
                           </div>
-                          {visibleDocuments.map((document) => (
-                            <article
-                              key={document.id}
-                              className="patient-document-card patient-document-clickable"
-                              role="button"
-                              tabIndex={0}
-                              onClick={() => openPatientDocument(document)}
-                              onKeyDown={(event) => {
-                                if (event.key === 'Enter' || event.key === ' ') {
-                                  event.preventDefault();
-                                  openPatientDocument(document);
-                                }
-                              }}
-                            >
-                              <button
-                                type="button"
-                                className="patient-document-open-icon"
-                                aria-label={`Apri ${document.title}`}
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  openPatientDocument(document);
+                          <div className="patient-documents-list" ref={documentsListRef} data-total={visibleDocuments.length}>
+                            {pagedDocuments.map((document) => (
+                              <article
+                                key={document.id}
+                                className="patient-document-card patient-document-clickable"
+                                role="button"
+                                tabIndex={0}
+                                onClick={() => openPatientDocument(document)}
+                                onKeyDown={(event) => {
+                                  if (event.key === 'Enter' || event.key === ' ') {
+                                    event.preventDefault();
+                                    openPatientDocument(document);
+                                  }
                                 }}
                               >
-                                ↗
+                                <button
+                                  type="button"
+                                  className="patient-document-open-icon"
+                                  aria-label={`Apri ${document.title}`}
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    openPatientDocument(document);
+                                  }}
+                                >
+                                  ↗
+                                </button>
+                                <p className="value-note-tag">{document.category}</p>
+                                <h3>{document.title}</h3>
+                                <div className="patient-document-meta">
+                                  <p>{document.updatedAt}</p>
+                                  <p>{document.fileType} - {document.fileSize}</p>
+                                </div>
+                              </article>
+                            ))}
+                            {visibleDocuments.length === 0 ? (
+                              <p className="patient-empty-state">Nessun documento nel filtro selezionato.</p>
+                            ) : null}
+                          </div>
+                          {isMobileCasesLayout && visibleDocuments.length > mobileDocsPerPage ? (
+                            <nav className="patient-docs-pager" aria-label="Pagine documenti">
+                              <button
+                                type="button"
+                                onClick={() => setDocumentPage(Math.max(0, currentDocumentPage - 1))}
+                                disabled={currentDocumentPage === 0}
+                              >
+                                Indietro
                               </button>
-                              <p className="value-note-tag">{document.category}</p>
-                              <h3>{document.title}</h3>
-                              <p>{document.updatedAt}</p>
-                              <p>{document.fileType} - {document.fileSize}</p>
-                            </article>
-                          ))}
-                          {visibleDocuments.length === 0 ? (
-                            <p className="patient-empty-state">Nessun documento nel filtro selezionato.</p>
+                              <span>
+                                {currentDocumentPage + 1} / {mobileDocumentPageCount}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setDocumentPage(Math.min(mobileDocumentPageCount - 1, currentDocumentPage + 1))}
+                                disabled={currentDocumentPage >= mobileDocumentPageCount - 1}
+                              >
+                                Avanti
+                              </button>
+                            </nav>
                           ) : null}
                         </div>
                       ) : null}
@@ -1886,21 +2260,66 @@ export default function DesktopSite() {
                       {privateAreaTab === 'chat' ? (
                         <div className="patient-chat-layout">
                           <div className="patient-chat-thread" ref={chatThreadRef}>
-                            {chatMessages.map((message) => (
-                              <article
-                                key={message.id}
-                                className={`patient-chat-message patient-chat-${message.author}`}
-                              >
-                                <p>{message.body}</p>
-                                <span>{message.timestamp}</span>
-                              </article>
+                            {chatMessages.map((message, index) => (
+                              <Fragment key={message.id}>
+                                {index === unreadDividerIndex ? (
+                                  <div className="patient-chat-unread" role="separator">
+                                    <span>Da leggere</span>
+                                  </div>
+                                ) : null}
+                                <article
+                                  className={`patient-chat-message patient-chat-${message.author}`}
+                                >
+                                  {message.attachment?.kind === 'image' ? (
+                                    <a className="patient-chat-image-link" href={message.attachment.url} target="_blank" rel="noreferrer">
+                                      <img src={message.attachment.url} alt={message.attachment.name} />
+                                    </a>
+                                  ) : null}
+                                  {message.attachment?.kind === 'document' ? (
+                                    <a
+                                      className="patient-chat-file"
+                                      href={message.attachment.url}
+                                      download={message.attachment.name}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                    >
+                                      <span className="patient-chat-file-name">{message.attachment.name}</span>
+                                      <span className="patient-chat-file-size">{message.attachment.sizeLabel}</span>
+                                    </a>
+                                  ) : null}
+                                  {message.body ? <p>{message.body}</p> : null}
+                                  <span className="patient-chat-time">{message.timestamp}</span>
+                                </article>
+                              </Fragment>
                             ))}
                           </div>
                           <div className="patient-chat-composer">
                             <form className="patient-chat-form" onSubmit={handleChatSubmit}>
                               <div className="patient-chat-input-shell">
                                 <div className="patient-chat-tools" aria-label="Azioni chat">
-                                  <button type="button" className="patient-chat-icon-btn" onClick={() => handleChatAttachment('documento')} aria-label="Allega documento" title="Allega documento">
+                                  <input
+                                    ref={chatDocumentInputRef}
+                                    className="patient-chat-file-input"
+                                    type="file"
+                                    accept=".pdf,.doc,.docx,.txt,.rtf,.odt,application/pdf,text/plain"
+                                    onChange={(event) => {
+                                      const file = event.target.files?.[0];
+                                      event.target.value = '';
+                                      handleChatAttachmentPick('document', file);
+                                    }}
+                                  />
+                                  <input
+                                    ref={chatImageInputRef}
+                                    className="patient-chat-file-input"
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif"
+                                    onChange={(event) => {
+                                      const file = event.target.files?.[0];
+                                      event.target.value = '';
+                                      handleChatAttachmentPick('image', file);
+                                    }}
+                                  />
+                                  <button type="button" className="patient-chat-icon-btn" onClick={() => chatDocumentInputRef.current?.click()} aria-label="Allega documento" title="Allega documento">
                                     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                       <path
                                         d="M21.44 11.05l-8.49 8.49a6 6 0 0 1-8.49-8.49l8.49-8.49a4 4 0 0 1 5.66 5.66L10.8 16.02a2 2 0 1 1-2.83-2.83l7.07-7.07"
@@ -1912,7 +2331,7 @@ export default function DesktopSite() {
                                       />
                                     </svg>
                                   </button>
-                                  <button type="button" className="patient-chat-icon-btn" onClick={() => handleChatAttachment('immagine')} aria-label="Allega immagine" title="Allega immagine">
+                                  <button type="button" className="patient-chat-icon-btn" onClick={() => chatImageInputRef.current?.click()} aria-label="Allega immagine" title="Allega immagine">
                                     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                       <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
                                       <circle cx="9" cy="10" r="1.5" fill="currentColor" />
@@ -1921,6 +2340,7 @@ export default function DesktopSite() {
                                   </button>
                                 </div>
                                 <textarea
+                                  ref={chatInputRef}
                                   value={chatDraft}
                                   onChange={(event) => setChatDraft(event.target.value)}
                                   rows={1}
@@ -1939,6 +2359,9 @@ export default function DesktopSite() {
                                   </svg>
                                 </button>
                               </div>
+                              {chatAttachmentError ? (
+                                <p className="patient-chat-attachment-error" role="alert">{chatAttachmentError}</p>
+                              ) : null}
                             </form>
                           </div>
                         </div>

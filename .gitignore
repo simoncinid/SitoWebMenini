@@ -1,4 +1,15 @@
 node_modules
 dist
 *.local
+.env
+.env.*
+!.env.example
 .DS_Store
+
+# Materiale contrattuale e bozze riservate: disponibili in locale, esclusi dal repository.
+.private-reference/
+Proposta_StudioMenini.pdf
+PROJECT_PROGRESS.md
+
+# Asset sorgenti grezzi (PNG originali); il sito usa le copie webp ottimizzate in public/.
+source-assets/

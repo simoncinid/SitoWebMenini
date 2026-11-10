@@ -1,0 +1,4 @@
+# Il dominio e la sitemap verranno aggiunti al momento della configurazione DNS.
+User-agent: *
+Allow: /
+Disallow: /api/

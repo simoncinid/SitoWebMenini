@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "verify:backend": "node --check api/_lib/patient-gateway.js && node --check api/patient/login.js && node --check api/patient/logout.js && node --check api/patient/[resource].js && node scripts/verify-patient-backend.mjs",
+    "verify:release": "npm run build && node scripts/verify-release.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
