@@ -250,6 +250,62 @@ function getModalImages(_seedText: string): readonly string[] {
   return shuffled.slice(0, 6);
 }
 
+function escapePdfText(value: string): string {
+  return value.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+}
+
+function createDemoPatientPdfBlob(document: PatientDocument): Blob {
+  const lines = [
+    'STUDIO DENTISTICO MENINI',
+    'DOCUMENTO DEMO',
+    '',
+    document.title,
+    `Categoria: ${document.category}`,
+    document.updatedAt,
+    `${document.fileType} - ${document.fileSize}`,
+    '',
+    'Questo file e solo dimostrativo.',
+    'Non contiene dati clinici reali.',
+    'Nella versione collegata all API dello studio',
+    'qui si aprira il documento autorizzato.',
+  ];
+
+  const contentLines = [
+    'BT',
+    '/F1 18 Tf',
+    '50 750 Td',
+    '16 TL',
+    ...lines.map((line, index) => `${index === 0 ? '' : 'T* '}(${escapePdfText(line)}) Tj`),
+    'ET',
+  ];
+  const stream = contentLines.join('\n');
+  const objects = [
+    '1 0 obj<< /Type /Catalog /Pages 2 0 R >>endobj\n',
+    '2 0 obj<< /Type /Pages /Kids [3 0 R] /Count 1 >>endobj\n',
+    '3 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources<< /Font<< /F1 5 0 R >> >> >>endobj\n',
+    `4 0 obj<< /Length ${stream.length} >>stream\n${stream}\nendstream\nendobj\n`,
+    '5 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>endobj\n',
+  ];
+
+  let pdf = '%PDF-1.4\n';
+  const offsets = [0];
+  for (const object of objects) {
+    offsets.push(pdf.length);
+    pdf += object;
+  }
+
+  const xrefStart = pdf.length;
+  pdf += `xref\n0 ${objects.length + 1}\n`;
+  pdf += '0000000000 65535 f \n';
+  for (let index = 1; index <= objects.length; index += 1) {
+    pdf += `${String(offsets[index]).padStart(10, '0')} 00000 n \n`;
+  }
+  pdf += `trailer<< /Size ${objects.length + 1} /Root 1 0 R >>\n`;
+  pdf += `startxref\n${xrefStart}\n%%EOF`;
+
+  return new Blob([pdf], { type: 'application/pdf' });
+}
+
 const DESKTOP_CASE_INFO_INDEX_BY_ITEM = new Map<number, number>([
   [2, 0],
   [5, 1],
@@ -597,6 +653,7 @@ export default function DesktopSite() {
   const [whatsappBatchStatus, setWhatsappBatchStatus] = useState<'idle' | 'ready' | 'sent'>('idle');
   */
   const chatReplyTimeoutRef = useRef<number | null>(null);
+  const demoDocumentUrlsRef = useRef<string[]>([]);
   const chatThreadRef = useRef<HTMLDivElement | null>(null);
   const chatInputRef = useRef<HTMLTextAreaElement | null>(null);
   const chatDocumentInputRef = useRef<HTMLInputElement | null>(null);
@@ -791,6 +848,7 @@ export default function DesktopSite() {
         window.clearTimeout(chatReplyTimeoutRef.current);
       }
       chatAttachmentUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+      demoDocumentUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
     };
   }, []);
 
@@ -1093,13 +1151,31 @@ export default function DesktopSite() {
   };
   */
 
-  const openPatientDocument = (document: PatientDocument) => {
-    registerPatientActivity(`Documento aperto: ${document.title}.`);
+  const openPatientDocument = (patientDocument: PatientDocument) => {
+    registerPatientActivity(`Documento aperto: ${patientDocument.title}.`);
+
+    if (isPatientDemo) {
+      const blob = createDemoPatientPdfBlob(patientDocument);
+      const url = URL.createObjectURL(blob);
+      demoDocumentUrlsRef.current.push(url);
+      const opened = window.open(url, '_blank', 'noopener,noreferrer');
+      if (!opened) {
+        const link = window.document.createElement('a');
+        link.href = url;
+        link.download = `${patientDocument.id}-demo.pdf`;
+        link.rel = 'noopener';
+        window.document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
+      return;
+    }
+
     openModal({
-      category: document.category,
-      title: document.title,
-      description: `${document.updatedAt} - ${document.fileType} (${document.fileSize})`,
-      images: getModalImages(document.title),
+      category: patientDocument.category,
+      title: patientDocument.title,
+      description: `${patientDocument.updatedAt} - ${patientDocument.fileType} (${patientDocument.fileSize})`,
+      images: getModalImages(patientDocument.title),
     });
   };
 
