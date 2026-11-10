@@ -89,6 +89,8 @@ const CLINIC_COLLAGE_ITEMS: readonly ClinicCollageItem[] = [
 
 const GOOGLE_MAPS_URL =
   'https://www.google.com/maps/search/?api=1&query=Via+S.+Gervasio+3%2Fb%2C+32100+Belluno';
+const GOOGLE_MAPS_EMBED_URL =
+  'https://www.google.com/maps?q=Via+S.+Gervasio+3%2Fb%2C+32100+Belluno+(BL)&hl=it&z=16&output=embed';
 const STUDIO_EMAIL = 'segreteria@studiomenini.it';
 const STUDIO_ADDRESS = 'Via S. Gervasio 3/b, 32100 Belluno (BL)';
 const BEFORE_AFTER_CASES: readonly {
@@ -1592,16 +1594,26 @@ export default function DesktopSite() {
                       className="clinic-photo clinic-photo-2 clinic-map-card reveal-on-scroll"
                       style={{ ['--stagger' as string]: `${90 + index * 45}ms` } as CSSProperties}
                     >
-                      <a
-                        className="clinic-map-embed-wrap clinic-map-open-link"
-                        href={GOOGLE_MAPS_URL}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label="Apri la mappa dello Studio Dentistico Menini in Google Maps"
-                      >
-                        <span aria-hidden="true">↗</span>
-                        <span>Apri la mappa</span>
-                      </a>
+                      <div className="clinic-map-embed-wrap">
+                        <iframe
+                          className="clinic-map-embed"
+                          src={GOOGLE_MAPS_EMBED_URL}
+                          title="Mappa Studio Dentistico Menini, Via S. Gervasio 3/b, Belluno"
+                          loading="lazy"
+                          referrerPolicy="no-referrer-when-downgrade"
+                          allowFullScreen
+                        />
+                        <a
+                          className="clinic-map-open-link"
+                          href={GOOGLE_MAPS_URL}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label="Apri la mappa dello Studio Dentistico Menini in Google Maps"
+                        >
+                          <span aria-hidden="true">↗</span>
+                          <span>Apri la mappa</span>
+                        </a>
+                      </div>
                       <div className="clinic-map-details">
                         <p className="clinic-map-address">{STUDIO_ADDRESS}</p>
                         <a className="btn btn-light clinic-map-cta" href="#contacts">

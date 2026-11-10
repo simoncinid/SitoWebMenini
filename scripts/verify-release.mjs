@@ -99,7 +99,14 @@ for (const disallowedText of ['+39 000 0000000', 'info@studiodentisticomenini.it
 
 assert(!source.includes('/images/servizi/sbiancamento.png'), 'La card sbiancamento deve usare la variante WebP ottimizzata.');
 
-assert(!source.includes('<iframe'), 'Un iframe e ancora presente nel sito pubblico.');
+assert(
+  source.includes('className="clinic-map-embed"') && source.includes('GOOGLE_MAPS_EMBED_URL'),
+  'La mappa della clinica deve essere incorporata.',
+);
+assert(
+  (source.match(/<iframe/g) ?? []).length === 1,
+  'Nel sito pubblico è consentito un solo iframe (mappa clinica).',
+);
 assert(!source.includes('href="#"'), 'È presente un collegamento vuoto nel sito pubblico.');
 assert(styles.includes('.desktop-root button:focus-visible'), 'Manca un indicatore di focus coerente per la navigazione da tastiera.');
 assert(source.includes('aria-label="Navigazione area pazienti"'), 'Manca un nome accessibile per la navigazione dell’area pazienti.');
