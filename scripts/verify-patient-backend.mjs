@@ -1,185 +1,180 @@
+import assert from 'node:assert/strict';
+import { Writable } from 'node:stream';
 import loginHandler from '../api/patient/login.js';
 import logoutHandler from '../api/patient/logout.js';
 import resourceHandler from '../api/patient/[resource].js';
-import { getPatientApiConfig, readSessionCookie, sessionCookie } from '../api/_lib/patient-gateway.js';
+import { SESSION_COOKIE, createPatientCookie, getPatientApiConfig, readPatientCookie } from '../api/_lib/patient-gateway.js';
 
-class MockResponse {
+class MockResponse extends Writable {
   statusCode = 200;
   headers = {};
   body = undefined;
-  ended = false;
+  chunks = [];
 
-  status(statusCode) {
-    this.statusCode = statusCode;
+  status(code) {
+    this.statusCode = code;
     return this;
   }
 
-  setHeader(key, value) {
-    this.headers[key] = value;
+  setHeader(name, value) {
+    this.headers[name.toLowerCase()] = value;
     return this;
   }
 
-  json(payload) {
-    this.body = payload;
-    return this;
+  json(body) {
+    this.body = body;
+    this.end();
   }
 
-  end() {
-    this.ended = true;
-    return this;
+  _write(chunk, _encoding, done) {
+    this.chunks.push(chunk);
+    done();
   }
 }
 
-const assert = (condition, message) => {
-  if (!condition) {
-    throw new Error(message);
-  }
-};
+const origin = 'https://example.test';
+const input = { patientCode: 'paziente-test', password: 'password-test' };
+const bearer = 'token-logix-test';
+const firstDocument = { DOCU_ID: 123, FATT_NUME_COMPLETO: 'A-1', FATT_DATA: '2026-01-01T10:00:00', FATT_PDF: true, FATT_EURO_TOTA: 500 };
+const info = { type: 'invoice', id: firstDocument.DOCU_ID };
+const mockPdf = '%PDF-1.7\nTest\n%%EOF';
+const realFetch = globalThis.fetch;
+const calls = [];
+let pdfResponse = () => new Response(mockPdf, { headers: { 'Content-Type': 'application/pdf' } });
+let loginAccepted = true;
 
-const originalBaseUrl = process.env.PATIENT_API_BASE_URL;
-const originalSessionSecret = process.env.PATIENT_SESSION_SECRET;
-const originalTimeoutMs = process.env.PATIENT_API_TIMEOUT_MS;
-const originalFetch = globalThis.fetch;
-delete process.env.PATIENT_API_BASE_URL;
-process.env.PATIENT_SESSION_SECRET = 'test-session-secret-that-is-long-enough-for-encryption';
+async function invoke(handler, { method = 'GET', requestOrigin = origin, resource, body, cookie, sessionId } = {}) {
+  const response = new MockResponse();
+  await handler({
+    method,
+    body,
+    query: { resource },
+    headers: { origin: requestOrigin, cookie, 'x-patient-session': sessionId },
+  }, response);
+  assert.match(response.headers['cache-control'], /no-store/);
+  return response;
+}
 
 try {
-  const loginResponse = new MockResponse();
-  await loginHandler(
-    {
-      method: 'POST',
-      body: { patientCode: 'TEST', password: 'not-a-real-password' },
-      headers: { host: 'example.test', origin: 'https://example.test' },
-    },
-    loginResponse,
-  );
-  assert(loginResponse.statusCode === 503, 'Il login senza API configurata deve rispondere 503.');
-  assert(loginResponse.body?.error === 'PATIENT_API_NOT_CONFIGURED', 'Codice errore login inatteso.');
-  assert(loginResponse.headers['Cache-Control'] === 'no-store, max-age=0', 'Le risposte API non devono essere cacheabili.');
+  delete process.env.LOGIX_API_TOKEN;
+  assert.equal((await invoke(loginHandler, { method: 'POST', body: input })).statusCode, 503);
+  const proxySecret = 'proxy-secret-of-at-least-32-characters';
+  Object.assign(process.env, {
+    LOGIX_API_TOKEN: 'test-app-key',
+    PATIENT_SESSION_SECRET: 'test-secret-of-at-least-32-characters',
+    PATIENT_API_BASE_URL: 'https://logix.example.test/api',
+    PATIENT_SITE_ORIGIN: origin,
+  });
+  delete process.env.PATIENT_API_PROXY_SECRET;
+  assert.equal(getPatientApiConfig({ env: { ...process.env, PATIENT_API_PROXY_SECRET: 'too-short' } }), null);
+  process.env.PATIENT_API_PROXY_SECRET = proxySecret;
 
-  const protectedResponse = new MockResponse();
-  await resourceHandler({ method: 'GET', query: { resource: 'portal' }, headers: {} }, protectedResponse);
-  assert(protectedResponse.statusCode === 401, 'Una rotta protetta senza sessione deve rispondere 401.');
-  assert(protectedResponse.body?.error === 'SESSION_REQUIRED', 'Codice errore sessione inatteso.');
-
-  const unknownResourceResponse = new MockResponse();
-  await resourceHandler(
-    { method: 'GET', query: { resource: 'unknown' }, headers: { cookie: 'menini_patient_session=test' } },
-    unknownResourceResponse,
-  );
-  assert(unknownResourceResponse.statusCode === 404, 'Una risorsa non ammessa deve rispondere 404.');
-
-  const wrongMethodResponse = new MockResponse();
-  await resourceHandler(
-    { method: 'POST', query: { resource: 'documents' }, headers: { host: 'example.test', origin: 'https://example.test' } },
-    wrongMethodResponse,
-  );
-  assert(wrongMethodResponse.statusCode === 405, 'I documenti devono essere solo in lettura.');
-
-  const crossOriginResponse = new MockResponse();
-  await resourceHandler(
-    { method: 'POST', query: { resource: 'chat' }, headers: { host: 'example.test', origin: 'https://other.test' } },
-    crossOriginResponse,
-  );
-  assert(crossOriginResponse.statusCode === 403, 'Una scrittura cross-origin deve essere rifiutata.');
-
-  const crossOriginLoginResponse = new MockResponse();
-  await loginHandler(
-    {
-      method: 'POST',
-      body: { patientCode: 'TEST', password: 'not-a-real-password' },
-      headers: { host: 'example.test', origin: 'https://other.test' },
-    },
-    crossOriginLoginResponse,
-  );
-  assert(crossOriginLoginResponse.statusCode === 403, 'Un login cross-origin deve essere rifiutato.');
-
-  const crossOriginLogoutResponse = new MockResponse();
-  await logoutHandler(
-    { method: 'POST', headers: { host: 'example.test', origin: 'https://other.test' } },
-    crossOriginLogoutResponse,
-  );
-  assert(crossOriginLogoutResponse.statusCode === 403, 'Un logout cross-origin deve essere rifiutato.');
-
-  process.env.PATIENT_API_BASE_URL = 'http://api.example.test';
-  process.env.PATIENT_API_TIMEOUT_MS = 'not-a-number';
-  const unsafeConfig = getPatientApiConfig();
-  assert(!unsafeConfig.baseUrl, 'Un upstream HTTP non locale non deve essere accettato.');
-  assert(unsafeConfig.timeoutMs === 8_000, 'Un timeout non valido deve usare il valore sicuro predefinito.');
-
-  const upstreamToken = 'upstream-token-that-must-not-be-readable-in-the-cookie';
-  const encryptedCookie = sessionCookie(upstreamToken);
-  assert(!encryptedCookie.includes(upstreamToken), 'Il token upstream non deve comparire in chiaro nel cookie.');
-  assert(
-    readSessionCookie({ headers: { cookie: encryptedCookie } }) === upstreamToken,
-    'Il BFF deve poter decifrare il token di sessione emesso.',
-  );
-  assert(
-    readSessionCookie({ headers: { cookie: 'menini_patient_session=manomesso' } }) === null,
-    'Un cookie di sessione manomesso deve essere rifiutato.',
-  );
-
-  process.env.PATIENT_API_BASE_URL = 'https://api.example.test';
-  const upstreamRequests = [];
   globalThis.fetch = async (url, options) => {
-    upstreamRequests.push({ url, options });
-    const isLogin = url === 'https://api.example.test/auth/login';
-    return {
-      ok: true,
-      status: 200,
-      headers: { get: () => 'application/json' },
-      json: async () => (isLogin ? { accessToken: upstreamToken } : { appointments: [] }),
-    };
+    const route = url.split('/PatientApp/')[1];
+    calls.push(route);
+    assert.equal(options.headers['X-Token'], 'test-app-key');
+    assert.equal(options.headers['X-Proxy-Secret'], proxySecret);
+    assert.equal(options.redirect, 'error');
+    assert.equal(options.cache, 'no-store');
+
+    if (route === 'login') {
+      const { Data } = JSON.parse(options.body);
+      assert.equal(Buffer.from(Data, 'base64').toString(), `${input.patientCode}|${input.password}`);
+      return loginAccepted
+        ? Response.json({ Token: bearer, ExpiresAtUtc: new Date(Date.now() + 60_000).toISOString() })
+        : new Response(null, { status: 401 });
+    }
+    assert.equal(options.headers.Authorization, `Bearer ${bearer}`);
+    if (route === 'appointments') {
+      assert.equal(options.method, 'GET');
+      return Response.json([
+        { PREN_ID: 456, PREN_DATA: '2026-12-01T00:00:00Z', PREN_DATA_INIZ: '2026-12-01T10:15:00Z',
+          PREN_DATA_FINE: '2026-12-01T11:00:00Z', PREN_CONF: false, PREN_STATO: 1,
+          TIPO_PREN_DESC: ' Visita ', MEDI_CONO: null, SALA_CODI: 'internal' },
+        { PREN_ID: 457 },
+      ]);
+    }
+    if (route === 'invoices') return Response.json([firstDocument]);
+    if (route === 'quotes' || route === 'health-certificates') return Response.json([]);
+    if (route === 'documents/invoice/123') return pdfResponse();
+    throw new Error('Rotta upstream inattesa');
   };
 
-  const configuredLoginResponse = new MockResponse();
-  await loginHandler(
-    {
-      method: 'POST',
-      body: { patientCode: 'P-001', password: 'not-logged-or-stored' },
-      headers: { host: 'example.test', origin: 'https://example.test' },
-    },
-    configuredLoginResponse,
-  );
-  assert(configuredLoginResponse.statusCode === 204, 'Il login configurato deve completarsi senza esporre dati.');
-  assert(
-    !configuredLoginResponse.headers['Set-Cookie'].includes(upstreamToken),
-    'La risposta di login non deve inviare il token upstream in chiaro.',
-  );
+  assert.equal((await invoke(loginHandler, { method: 'POST', requestOrigin: 'https://other.test', body: input })).statusCode, 403);
+  assert.equal((await invoke(resourceHandler, { resource: 'documents' })).statusCode, 401);
+  assert.equal((await invoke(resourceHandler, { resource: 'appointments' })).statusCode, 401);
+  assert.equal((await invoke(resourceHandler, { resource: 'appointments', method: 'PATCH' })).statusCode, 405);
+  assert.equal((await invoke(resourceHandler, { resource: 'constructor' })).statusCode, 404);
+  assert.equal((await invoke(resourceHandler, { resource: 'pdf' })).statusCode, 405);
+  assert.equal(calls.length, 0);
 
-  const configuredPortalResponse = new MockResponse();
-  await resourceHandler(
-    {
-      method: 'GET',
-      query: { resource: 'portal' },
-      headers: { cookie: configuredLoginResponse.headers['Set-Cookie'] },
-    },
-    configuredPortalResponse,
-  );
-  assert(configuredPortalResponse.statusCode === 200, 'Il BFF deve inoltrare le letture con una sessione valida.');
-  assert(configuredPortalResponse.body?.appointments?.length === 0, 'Il BFF deve restituire il payload upstream senza persisterlo.');
-  assert(upstreamRequests.length === 2, 'Login e dashboard devono generare una chiamata upstream ciascuno.');
-  assert(
-    upstreamRequests[1].options.headers.Authorization === `Bearer ${upstreamToken}`,
-    'Il token decifrato deve essere inviato solo dal BFF verso l’API upstream.',
-  );
+  loginAccepted = false;
+  const rejected = await invoke(loginHandler, { method: 'POST', body: input });
+  assert.equal(rejected.statusCode, 401);
+  assert.match(rejected.headers['set-cookie'], /Max-Age=0/);
+  loginAccepted = true;
 
-  console.log('Verifica BFF pazienti superata: configurazione assente, rotte protette e cookie cifrato verificati.');
+  const login = await invoke(loginHandler, { method: 'POST', body: input });
+  const cookie = login.headers['set-cookie'].split(';')[0];
+  const options = { cookie, sessionId: login.body.sessionId };
+  assert.equal(login.statusCode, 200);
+  assert.ok(login.body.expiresInMs <= 60_000);
+  assert.match(login.headers['set-cookie'], /HttpOnly; Secure; SameSite=Strict/);
+  assert.doesNotMatch(login.headers['set-cookie'], new RegExp(bearer));
+  assert.doesNotMatch(JSON.stringify(login.body), new RegExp(bearer));
+
+  const config = getPatientApiConfig();
+  assert.equal(readPatientCookie({ headers: { cookie: `${cookie}x` } }, config, SESSION_COOKIE), null);
+  const expiresAt = Date.now() + 10_000;
+  const fresh = createPatientCookie(config, SESSION_COOKIE, { token: bearer }, expiresAt).split(';')[0];
+  const realNow = Date.now;
+  try {
+    Date.now = () => expiresAt;
+    assert.equal(readPatientCookie({ headers: { cookie: fresh } }, config, SESSION_COOKIE), null);
+  } finally {
+    Date.now = realNow;
+  }
+
+  assert.equal((await invoke(resourceHandler, { resource: 'documents', cookie })).statusCode, 401);
+  assert.equal((await invoke(resourceHandler, { ...options, sessionId: 'another-tab', resource: 'documents' })).statusCode, 401);
+  assert.equal((await invoke(resourceHandler, { ...options, requestOrigin: 'https://other.test', resource: 'documents' })).statusCode, 403);
+  assert.equal((await invoke(resourceHandler, { ...options, requestOrigin: 'https://other.test', resource: 'pdf', method: 'POST', body: info })).statusCode, 403);
+  const documents = await invoke(resourceHandler, { ...options, resource: 'documents' });
+  assert.deepEqual(documents.body.documents, [
+    { id: 123, type: 'invoice', category: 'Fatture', title: 'Fattura A-1', date: '2026-01-01', hasPdf: true },
+  ]);
+
+  const appointments = await invoke(resourceHandler, { ...options, resource: 'appointments' });
+  assert.equal(appointments.statusCode, 200);
+  assert.deepEqual(appointments.body.appointments, [
+    { id: 456, date: '2026-12-01', startsAt: '10:15', endsAt: '11:00', confirmed: false, treatment: 'Visita', doctor: null },
+  ]);
+
+  const pdfOptions = { ...options, method: 'POST', resource: 'pdf', body: info };
+  const outside = await invoke(resourceHandler, { ...pdfOptions, body: { ...info, id: 456 } });
+  assert.equal(outside.statusCode, 404);
+  assert.ok(!calls.includes('documents/invoice/456'));
+
+  const pdf = await invoke(resourceHandler, pdfOptions);
+  assert.equal(pdf.statusCode, 200);
+  assert.equal(pdf.headers['content-type'], 'application/pdf');
+  assert.equal(pdf.headers['vercel-cdn-cache-control'], 'no-store');
+  assert.equal(Buffer.concat(pdf.chunks).toString(), mockPdf);
+
+  pdfResponse = () => new Response(null, { status: 406 });
+  assert.equal((await invoke(resourceHandler, pdfOptions)).body.error, 'PDF_UNAVAILABLE');
+  pdfResponse = () => new Response('<html>', { headers: { 'Content-Type': 'application/pdf' } });
+  assert.equal((await invoke(resourceHandler, pdfOptions)).body.error, 'PDF_UNAVAILABLE');
+  pdfResponse = () => new Response(null, { status: 401 });
+  const expired = await invoke(resourceHandler, pdfOptions);
+  assert.equal(expired.statusCode, 401);
+  assert.match(expired.headers['set-cookie'], /Max-Age=0/);
+
+  const logout = await invoke(logoutHandler, { ...options, method: 'POST' });
+  assert.equal(logout.statusCode, 204);
+  assert.match(logout.headers['set-cookie'], /Max-Age=0/);
+  assert.equal((await invoke(logoutHandler, { method: 'POST', requestOrigin: 'https://other.test' })).statusCode, 403);
+  console.log('Verifica Logix superata: login, scadenza, isolamento di visite e documenti, streaming PDF e logout.');
 } finally {
-  if (originalBaseUrl === undefined) {
-    delete process.env.PATIENT_API_BASE_URL;
-  } else {
-    process.env.PATIENT_API_BASE_URL = originalBaseUrl;
-  }
-  if (originalSessionSecret === undefined) {
-    delete process.env.PATIENT_SESSION_SECRET;
-  } else {
-    process.env.PATIENT_SESSION_SECRET = originalSessionSecret;
-  }
-  if (originalTimeoutMs === undefined) {
-    delete process.env.PATIENT_API_TIMEOUT_MS;
-  } else {
-    process.env.PATIENT_API_TIMEOUT_MS = originalTimeoutMs;
-  }
-  globalThis.fetch = originalFetch;
+  globalThis.fetch = realFetch;
 }

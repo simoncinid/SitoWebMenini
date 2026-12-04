@@ -39,8 +39,12 @@ Il progetto contiene `vercel.json` per il deploy statico su Vercel, previsto dal
 
 ## Area pazienti e BFF stateless
 
-Le funzioni serverless in `api/patient/` sono un BFF stateless: non hanno database e richiedono i dati all'API pazienti a ogni accesso. Copiare `.env.example` in `.env.local` solo nell'ambiente locale e configurare i valori reali esclusivamente nel provider di hosting. Il contratto da far rispettare al fornitore delle API e' in [docs/PATIENT_API_CONTRACT.md](./docs/PATIENT_API_CONTRACT.md).
+Le funzioni serverless in `api/patient/` sono un BFF stateless: non hanno database e richiedono i dati all'API pazienti a ogni accesso. Copiare `.env.example` in `.env.local` solo nell'ambiente locale e configurare i valori reali esclusivamente nel provider di hosting. Il flusso Logix, la configurazione e le verifiche sono nel [contratto di integrazione](./docs/PATIENT_API_CONTRACT.md).
 
 ```bash
 npm run verify:backend
 ```
+
+## Chat e area operatore
+
+Per configurare PostgreSQL, creare le credenziali della segreteria e pubblicare la conoscenza dell'assistente, vedi [Chat dello studio e area operatore](./docs/CHAT_OPERATORE.md).

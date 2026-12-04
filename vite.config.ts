@@ -1,8 +1,9 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import loginPatientHandler from './api/patient/login.js';
 import logoutPatientHandler from './api/patient/logout.js';
 import patientResourceHandler from './api/patient/[resource].js';
+import operatorResourceHandler from './api/operator/[resource].js';
 
 async function readJsonBody(request: any) {
   if (!request.method || request.method === 'GET' || request.method === 'HEAD') {
@@ -26,54 +27,52 @@ async function readJsonBody(request: any) {
   }
 }
 
-function createVercelResponse(response: any) {
-  const apiResponse = {
-    status(code: number) {
-      response.statusCode = code;
-      return apiResponse;
-    },
-    setHeader(name: string, value: string) {
-      response.setHeader(name, value);
-      return apiResponse;
-    },
-    json(payload: unknown) {
-      if (!response.getHeader('Content-Type')) {
-        response.setHeader('Content-Type', 'application/json; charset=utf-8');
-      }
-      response.end(JSON.stringify(payload));
-      return apiResponse;
-    },
-    end() {
-      response.end();
-      return apiResponse;
-    },
+function prepareResponse(response: any) {
+  // Keep the native writable response so document streaming works in development.
+  response.status = (code: number) => {
+    response.statusCode = code;
+    return response;
   };
-
-  return apiResponse;
+  response.json = (payload: unknown) => {
+    response.end(JSON.stringify(payload));
+    return response;
+  };
+  return response;
 }
 
-function patientApiDevPlugin() {
+function patientApiDevPlugin(env: Record<string, string>): Plugin {
   return {
     name: 'patient-api-dev-routes',
-    configureServer(server: any) {
+    apply: 'serve',
+    configureServer(server) {
       server.middlewares.use(async (request: any, response: any, next: () => void) => {
-        const pathname = (request.url ?? '/').split('?')[0];
-        if (!pathname.startsWith('/api/patient/')) {
+        const [pathname, search] = (request.url ?? '/').split('?', 2);
+        const isOperator = pathname.startsWith('/api/operator/');
+        if (!isOperator && !pathname.startsWith('/api/patient/')) {
           next();
           return;
         }
 
+        const isLoopback = ['::1', '127.0.0.1', '::ffff:127.0.0.1'].includes(request.socket.remoteAddress);
+        if (!isLoopback) {
+          response.statusCode = 403;
+          response.end();
+          return;
+        }
         const body = await readJsonBody(request);
         const apiRequest = {
+          localDevelopment: { origin: `http://${request.headers.host}`, env },
           method: request.method,
           headers: request.headers,
           body,
-          query: { resource: pathname.split('/').filter(Boolean).at(-1) },
+          query: { ...Object.fromEntries(new (globalThis as any).URLSearchParams(search)), resource: pathname.split('/').filter(Boolean).at(-1) },
         };
-        const apiResponse = createVercelResponse(response);
+        const apiResponse = prepareResponse(response);
 
         try {
-          if (pathname === '/api/patient/login') {
+          if (isOperator) {
+            await operatorResourceHandler(apiRequest, apiResponse);
+          } else if (pathname === '/api/patient/login') {
             await loginPatientHandler(apiRequest, apiResponse);
           } else if (pathname === '/api/patient/logout') {
             await logoutPatientHandler(apiRequest, apiResponse);
@@ -92,6 +91,12 @@ function patientApiDevPlugin() {
   };
 }
 
-export default defineConfig({
-  plugins: [react(), patientApiDevPlugin()],
+export default defineConfig(({ command, mode }) => {
+  const nodeProcess = (globalThis as any).process;
+  const plugins = [react()];
+  if (command === 'serve') {
+    const env = loadEnv(mode, nodeProcess.cwd(), ['PATIENT_', 'LOGIX_API_TOKEN', 'CHAT_', 'OPENAI_']);
+    return { plugins: [...plugins, patientApiDevPlugin(env)] };
+  }
+  return { plugins };
 });

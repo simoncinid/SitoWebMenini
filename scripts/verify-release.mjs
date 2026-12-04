@@ -77,7 +77,8 @@ for (const weight of [400, 500, 600, 700, 800]) {
   assert(existsSync(file('public', 'fonts', `manrope-${weight}.ttf`)), `Manca il font locale Manrope ${weight}.`);
 }
 
-const staticAssetReferences = [...source.matchAll(/['"](\/images\/[^'"\s)]+)['"]/g)].map(
+const privateLayout = readFileSync(file('src', 'PrivateAreaLayout.tsx'), 'utf8');
+const staticAssetReferences = [...(source + privateLayout).matchAll(/['"](\/images\/[^'"\s)]+)['"]/g)].map(
   ([, assetPath]) => assetPath,
 );
 

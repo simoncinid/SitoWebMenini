@@ -1,156 +1,150 @@
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
+import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from 'node:crypto';
 
+export const SESSION_COOKIE = '__Host-menini-patient';
 const DEFAULT_TIMEOUT_MS = 8_000;
-const SESSION_COOKIE_NAME = 'menini_patient_session';
-const SESSION_IV_BYTES = 12;
+const COOKIE_ATTRIBUTES = 'Path=/; HttpOnly; Secure; SameSite=Strict';
+const COOKIE_CONTEXT = 'menini-patient-v2';
 
-function normalizedPatientApiBaseUrl(value) {
-  if (!value) {
-    return undefined;
-  }
-
+function httpsUrl(value) {
   try {
     const url = new URL(value);
-    const isLocalHttp = url.protocol === 'http:' && ['localhost', '127.0.0.1', '::1'].includes(url.hostname);
-    if (url.protocol !== 'https:' && !isLocalHttp) {
-      return undefined;
+    if (url.protocol === 'https:' && !url.username && !url.password && !url.search && !url.hash) {
+      return url.href.replace(/\/$/, '');
     }
-    return url.href.replace(/\/$/, '');
   } catch {
-    return undefined;
+    // An absent or invalid URL leaves the portal unavailable.
   }
+  return null;
 }
 
-function normalizedTimeoutMs(value) {
-  const timeoutMs = Number(value ?? DEFAULT_TIMEOUT_MS);
-  return Number.isFinite(timeoutMs) && timeoutMs >= 1_000 && timeoutMs <= 30_000 ? timeoutMs : DEFAULT_TIMEOUT_MS;
-}
-
-export function sendJson(response, statusCode, payload, headers = {}) {
-  response
-    .status(statusCode)
-    .setHeader('Content-Type', 'application/json; charset=utf-8')
-    .setHeader('Cache-Control', 'no-store, max-age=0');
-  for (const [key, value] of Object.entries(headers)) {
-    response.setHeader(key, value);
+export function getPatientApiConfig({ origin: localOrigin, env = process.env } = {}) {
+  const timeout = Number(env.PATIENT_API_TIMEOUT_MS ?? DEFAULT_TIMEOUT_MS);
+  const baseUrl = httpsUrl(env.PATIENT_API_BASE_URL ?? 'https://logixapi.scpweb.it/api');
+  const apiToken = env.LOGIX_API_TOKEN;
+  const secret = env.PATIENT_SESSION_SECRET;
+  const rawProxySecret = typeof env.PATIENT_API_PROXY_SECRET === 'string' ? env.PATIENT_API_PROXY_SECRET.trim() : '';
+  const proxySecret = rawProxySecret || null;
+  if (!baseUrl || !apiToken || !secret || secret.length < 32 || (proxySecret && proxySecret.length < 32)) {
+    return null;
   }
-  response.json(payload);
-}
-
-export function methodNotAllowed(response, allowedMethods) {
-  return sendJson(response, 405, { error: 'METHOD_NOT_ALLOWED' }, { Allow: allowedMethods.join(', ') });
-}
-
-export function getPatientApiConfig() {
-  const baseUrl = normalizedPatientApiBaseUrl(process.env.PATIENT_API_BASE_URL);
+  const isLocalOrigin = /^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::[0-9]{1,5})?$/.test(localOrigin ?? '');
+  const origin = isLocalOrigin ? localOrigin : httpsUrl(env.PATIENT_SITE_ORIGIN);
+  if (!origin || new URL(origin).origin !== origin) {
+    return null;
+  }
   return {
-    baseUrl,
-    loginPath: process.env.PATIENT_API_LOGIN_PATH ?? '/auth/login',
-    timeoutMs: normalizedTimeoutMs(process.env.PATIENT_API_TIMEOUT_MS),
-    sessionSecret: process.env.PATIENT_SESSION_SECRET,
+    baseUrl, apiToken, secret, proxySecret, origin,
+    timeoutMs: Number.isFinite(timeout) && timeout >= 1_000 && timeout <= 30_000 ? timeout : DEFAULT_TIMEOUT_MS,
   };
 }
 
+export function privateHeaders(response) {
+  return response
+    .setHeader('Cache-Control', 'private, no-store, max-age=0')
+    .setHeader('CDN-Cache-Control', 'no-store')
+    .setHeader('Vercel-CDN-Cache-Control', 'no-store')
+    .setHeader('Referrer-Policy', 'no-referrer')
+    .setHeader('Cross-Origin-Resource-Policy', 'same-origin')
+    .setHeader('X-Content-Type-Options', 'nosniff');
+}
+
+export function sendJson(response, status, payload) {
+  return privateHeaders(response).status(status).setHeader('Content-Type', 'application/json; charset=utf-8').json(payload);
+}
+
+export function methodNotAllowed(response, allowed) {
+  response.setHeader('Allow', allowed);
+  return sendJson(response, 405, { error: 'METHOD_NOT_ALLOWED' });
+}
+
 export function patientApiUnavailable(response) {
-  return sendJson(response, 503, {
-    error: 'PATIENT_API_NOT_CONFIGURED',
-    message: 'L’area pazienti è in fase di attivazione. Riprova più tardi o contatta la segreteria.',
+  return sendJson(response, 503, { error: 'PATIENT_API_NOT_CONFIGURED' });
+}
+
+export function isSameOriginRequest(request, config) {
+  return request.headers.origin === config.origin
+    && (!request.headers['sec-fetch-site'] || request.headers['sec-fetch-site'] === 'same-origin');
+}
+
+export function isFirstPartyRead(request, config) {
+  const origin = request.headers.origin;
+  const site = request.headers['sec-fetch-site'];
+  return (!origin || origin === config.origin) && (!site || site === 'same-origin');
+}
+
+function cookieKey(config, name) {
+  return hkdfSync('sha256', config.secret, COOKIE_CONTEXT, name, 32);
+}
+
+export function createPatientCookie(config, name, state, expiresAt) {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv('aes-256-gcm', cookieKey(config, name), iv);
+  const clear = JSON.stringify({ ...state, expiresAt });
+  const data = Buffer.concat([cipher.update(clear, 'utf8'), cipher.final()]);
+  const value = Buffer.concat([iv, cipher.getAuthTag(), data]).toString('base64url');
+  const maxAge = Math.floor((expiresAt - Date.now()) / 1000);
+  if (maxAge < 1 || value.length > 3600) {
+    throw new Error('Invalid session lifetime or size');
+  }
+  return `${name}=${value}; ${COOKIE_ATTRIBUTES}; Max-Age=${maxAge}`;
+}
+
+export function readPatientCookie(request, config, name) {
+  const prefix = `${name}=`;
+  const cookies = (request.headers.cookie ?? '').split(';').map((cookie) => cookie.trim())
+    .filter((cookie) => cookie.startsWith(prefix));
+  if (cookies.length !== 1) {
+    return null;
+  }
+  const value = cookies[0].slice(prefix.length);
+  if (!/^[A-Za-z0-9_-]{39,3600}$/.test(value)) {
+    return null;
+  }
+  try {
+    const data = Buffer.from(value, 'base64url');
+    if (data.toString('base64url') !== value) {
+      return null;
+    }
+    const decipher = createDecipheriv('aes-256-gcm', cookieKey(config, name), data.subarray(0, 12));
+    decipher.setAuthTag(data.subarray(12, 28));
+    const state = JSON.parse(Buffer.concat([decipher.update(data.subarray(28)), decipher.final()]).toString('utf8'));
+    return Number.isFinite(state.expiresAt) && state.expiresAt > Date.now() ? state : null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearPatientCookie(name) {
+  return `${name}=; ${COOKIE_ATTRIBUTES}; Max-Age=0`;
+}
+
+export function clearPatientCookies(response) {
+  response.setHeader('Set-Cookie', clearPatientCookie(SESSION_COOKIE));
+}
+
+export function serverFetch(config, url, options = {}) {
+  return fetch(url, {
+    ...options,
+    cache: 'no-store',
+    redirect: 'error',
+    signal: AbortSignal.timeout(config.timeoutMs),
   });
 }
 
-function sessionKey() {
-  const secret = process.env.PATIENT_SESSION_SECRET;
-  return secret ? createHash('sha256').update(secret).digest() : null;
-}
-
-function encryptSessionToken(token) {
-  const key = sessionKey();
-  if (!key) {
-    throw new Error('PATIENT_SESSION_SECRET is not configured');
+export function logixFetch(config, path, { token, method = 'GET', body, accept = 'application/json' } = {}) {
+  const headers = { Accept: accept, 'X-Token': config.apiToken };
+  if (config.proxySecret) {
+    headers['X-Proxy-Secret'] = config.proxySecret;
   }
-
-  const iv = randomBytes(SESSION_IV_BYTES);
-  const cipher = createCipheriv('aes-256-gcm', key, iv);
-  const ciphertext = Buffer.concat([cipher.update(token, 'utf8'), cipher.final()]);
-  const authTag = cipher.getAuthTag();
-  return Buffer.concat([iv, authTag, ciphertext]).toString('base64url');
-}
-
-function decryptSessionToken(value) {
-  const key = sessionKey();
-  if (!key) {
-    return null;
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
   }
-
-  try {
-    const encrypted = Buffer.from(value, 'base64url');
-    if (encrypted.length <= SESSION_IV_BYTES + 16) {
-      return null;
-    }
-
-    const iv = encrypted.subarray(0, SESSION_IV_BYTES);
-    const authTag = encrypted.subarray(SESSION_IV_BYTES, SESSION_IV_BYTES + 16);
-    const ciphertext = encrypted.subarray(SESSION_IV_BYTES + 16);
-    const decipher = createDecipheriv('aes-256-gcm', key, iv);
-    decipher.setAuthTag(authTag);
-    return Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString('utf8');
-  } catch {
-    return null;
+  if (body) {
+    headers['Content-Type'] = 'application/json';
   }
+  return serverFetch(config, `${config.baseUrl}/PatientApp/${path}`, { method, headers, body });
 }
 
-function readEncryptedSessionCookie(request) {
-  const cookies = request.headers.cookie ?? '';
-  const match = cookies.match(new RegExp(`(?:^|;\\s*)${SESSION_COOKIE_NAME}=([^;]+)`));
-  return match ? decodeURIComponent(match[1]) : null;
-}
-
-export function hasSessionCookie(request) {
-  return readEncryptedSessionCookie(request) !== null;
-}
-
-export function readSessionCookie(request) {
-  const value = readEncryptedSessionCookie(request);
-  return value ? decryptSessionToken(value) : null;
-}
-
-export function sessionCookie(value, maxAge = 900) {
-  return `${SESSION_COOKIE_NAME}=${encodeURIComponent(encryptSessionToken(value))}; Path=/api/patient; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
-}
-
-export function expiredSessionCookie() {
-  return `${SESSION_COOKIE_NAME}=; Path=/api/patient; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
-}
-
-export function isSameOriginRequest(request) {
-  const origin = request.headers.origin;
-  const host = request.headers.host;
-  if (!origin || !host) {
-    return false;
-  }
-
-  try {
-    return new URL(origin).host === host;
-  } catch {
-    return false;
-  }
-}
-
-export async function callPatientApi(url, options = {}) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
-
-  try {
-    const response = await fetch(url, { ...options, signal: controller.signal });
-    const contentType = response.headers.get('content-type') ?? '';
-    const payload = contentType.includes('application/json') ? await response.json() : null;
-    return { response, payload };
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
-export function logAccess(route, status) {
-  // Deliberatamente senza codici paziente, token o dati clinici.
-  console.info(JSON.stringify({ event: 'patient_api_access', route, status }));
+export async function discardBody(response) {
+  await response.body?.cancel();
 }

@@ -32,6 +32,10 @@ body:has(.desktop-root){
     .desktop-root{
       zoom:var(--desktop-ui-scale);
     }
+    /* Area riservata a zoom 1: altrimenti resta una fascia bianca ~10% in fondo viewport */
+    .desktop-root.private-app-shell{
+      zoom:1;
+    }
   }
   .desktop-root.private-app-shell .patient-auth-wrap{
     flex:1 1 auto;
@@ -80,21 +84,53 @@ html{scroll-behavior:smooth}
   position:relative;
   top:auto;
   flex:0 0 auto;
+  background:var(--bg);
+  border-bottom:0;
+  padding-bottom:0;
 }
 .desktop-root.private-app-shell .patient-main{
-  flex:1 1 auto;
-  min-height:0;
+  flex:1 1 0 !important; /* bounded height: evita zona morta bianca in fondo */
+  min-height:0 !important;
+  height:auto !important;
+  max-height:none !important;
   overflow:hidden;
 }
 .desktop-root.private-app-shell .patient-footer{
-  display:none;
+  display:none !important;
+}
+.desktop-root.private-app-shell .footer{
+  display:none !important;
 }
 /* Ripristino Promemoria WA: aggiungere anche .patient-main-whatsapp alla lista seguente */
 .desktop-root.private-app-shell .patient-main-appointments,
-.desktop-root.private-app-shell .patient-main-documents{
-  overflow-y:auto;
-  overflow-x:hidden;
+.desktop-root.private-app-shell .patient-main-documents,
+.desktop-root.private-app-shell .patient-main-dashboard{
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
   padding-bottom:14px;
+}
+.desktop-root.private-app-shell .patient-main-documents:has(.patient-documents-layout.is-previewing){
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  padding-bottom:0;
+  min-height:0;
+  height:100%;
+}
+.desktop-root.private-app-shell .patient-main-documents:has(.patient-documents-layout.is-previewing) .patient-workspace-wrap,
+.desktop-root.private-app-shell .patient-main-documents:has(.patient-documents-layout.is-previewing) .patient-workspace-wrap > .container,
+.desktop-root.private-app-shell .patient-main-documents:has(.patient-documents-layout.is-previewing) .patient-workspace-panel,
+.desktop-root.private-app-shell .patient-main-documents:has(.patient-documents-layout.is-previewing) .patient-documents-layout.is-previewing{
+  display:flex;
+  flex-direction:column;
+  flex:1 1 auto;
+  min-height:0;
+  height:100%;
+  overflow:hidden;
+}
+.desktop-root.private-app-shell .patient-main-documents:has(.patient-documents-layout.is-previewing) .patient-workspace-panel{
+  padding:0;
+  background:#fff;
 }
 .desktop-root .container{
   width:min(calc(100% - 56px), var(--container));
@@ -165,6 +201,11 @@ html{scroll-behavior:smooth}
   align-items:center;
   gap:20px;
   font-size:14px;
+}
+/* Login: senza nav centrale, il bottone resta comunque a destra (colonna 3). */
+.desktop-root.private-login-view .nav-right{
+  grid-column:3;
+  justify-self:end;
 }
 .patient-bell-button{
   position:relative;
@@ -280,6 +321,19 @@ html{scroll-behavior:smooth}
   font-weight:800;
   line-height:1;
   text-align:center;
+}
+.operator-area .patient-top-nav-button{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+}
+.operator-area .operator-nav-waiting{
+  background:#2f9e5b;
+  color:#fff;
+  min-width:17px;
+  height:17px;
+  font-size:10px;
 }
 .patient-kpi-label-mobile{
   display:none;
@@ -534,6 +588,15 @@ html{scroll-behavior:smooth}
   line-height:1.4;
   text-align:center;
 }
+.patient-auth-assist-link{
+  color:inherit;
+  font-weight:700;
+  text-decoration:underline;
+  text-underline-offset:2px;
+}
+.patient-auth-assist-link:hover{
+  color:#2c4f6b;
+}
 .patient-login-layout{
   display:grid;
   grid-template-columns:minmax(0, .84fr) minmax(0, 1.16fr);
@@ -663,26 +726,65 @@ html{scroll-behavior:smooth}
   height:100%;
   min-height:0;
 }
-.patient-main-chat{
-  height:calc(100vh - 122px);
-  max-height:calc(100vh - 122px);
-  overflow:hidden;
-}
-.patient-main-chat .patient-workspace-wrap{
-  height:100%;
-  padding-top:8px;
-  padding-bottom:0;
-}
-.patient-main-chat .patient-workspace-wrap > .container{
-  height:100%;
-}
-.patient-main-chat .patient-workspace-panel{
-  height:100%;
-  display:flex;
+.desktop-root.private-app-shell .patient-main-chat{
+  display:flex !important;
   flex-direction:column;
+  flex:1 1 auto;
+  min-height:0 !important;
+  height:100% !important;
+  max-height:none !important;
+  overflow:hidden !important;
 }
-.patient-main-chat .patient-chat-layout{
-  height:100%;
+.desktop-root.private-app-shell .patient-main-chat .patient-workspace-wrap{
+  display:flex !important;
+  flex-direction:column;
+  flex:1 1 auto;
+  min-height:0 !important;
+  height:100% !important;
+  padding:8px 12px !important;
+  box-sizing:border-box;
+}
+.desktop-root.private-app-shell .patient-main-chat .patient-workspace-wrap > .container{
+  display:flex !important;
+  flex-direction:column;
+  flex:1 1 auto;
+  width:100% !important;
+  max-width:none !important;
+  margin:0 !important;
+  min-height:0 !important;
+  height:100% !important;
+  padding:0 !important;
+}
+.desktop-root.private-app-shell .patient-main-chat .patient-workspace-panel{
+  flex:1 1 auto !important;
+  min-height:0 !important;
+  height:100% !important;
+  display:flex !important;
+  flex-direction:column;
+  padding:0 !important;
+  overflow:hidden !important;
+  background:#eef5fb;
+  border:1px solid #d5e3ee;
+  box-shadow:none;
+}
+.desktop-root.private-app-shell .patient-main-chat .patient-chat-layout{
+  flex:1 1 auto !important;
+  min-height:0 !important;
+  height:100% !important;
+  padding:0 !important;
+  margin:0 !important;
+}
+.desktop-root.private-app-shell .patient-main-chat .patient-chat-thread{
+  flex:1 1 auto !important;
+  min-height:0 !important;
+}
+.desktop-root.private-app-shell .patient-main-chat .patient-chat-composer{
+  flex:0 0 auto !important;
+}
+.desktop-root.private-app-shell .patient-main-chat .patient-workspace-panel.reveal-on-scroll{
+  opacity:1 !important;
+  transform:none !important;
+  filter:none !important;
 }
 .patient-dashboard-hero-grid{
   display:grid;
@@ -696,10 +798,19 @@ html{scroll-behavior:smooth}
   padding:18px 18px;
   box-shadow:var(--shadow);
 }
+.patient-dashboard-copy-break{
+  display:none;
+}
 .patient-dashboard-title{
   font-size:60px;
   line-height:.9;
   margin-bottom:8px;
+}
+.patient-dashboard-title-line{
+  display:block;
+}
+.patient-dashboard-title-accent{
+  color:#5b8ab1;
 }
 .patient-kpi-grid{
   display:grid;
@@ -719,6 +830,16 @@ html{scroll-behavior:smooth}
   flex-direction:column;
   justify-content:space-between;
   backdrop-filter:blur(8px);
+  width:100%;
+  text-align:left;
+  font:inherit;
+  color:inherit;
+  cursor:pointer;
+  transition:border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.patient-kpi-card:hover{
+  border-color:rgba(91, 138, 177, .9);
+  transform:translateY(-1px);
 }
 .patient-kpi-card p{
   margin:0;
@@ -1179,27 +1300,62 @@ html{scroll-behavior:smooth}
   font-size:14px;
   line-height:1.45;
 }
+.patient-document-meta{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  width:100%;
+  margin-top:auto;
+}
 .patient-document-card .btn{
   width:max-content;
-  margin-top:auto;
+  margin-left:auto;
+  margin-top:0;
   border:none;
   cursor:pointer;
   min-height:38px;
   padding:0 12px;
   font-size:12px;
+  flex:0 0 auto;
 }
 
+.visually-hidden{
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip:rect(0, 0, 0, 0);
+  white-space:nowrap;
+  border:0;
+}
 .patient-chat-layout{
   display:flex;
   flex-direction:column;
-  gap:10px;
+  gap:0;
   height:100%;
+  min-height:0;
+  padding:0; /* override .desktop-root section{padding:16px 0} */
+}
+.patient-chat-privacy{
+  flex:0 0 auto;
+  margin:0 !important;
+  padding:10px 18px !important;
+  border:0 !important;
+  border-bottom:1px solid #d5e3ee !important;
+  background:#eef5fb !important;
+  color:#3d5a70;
+  font-size:12.5px;
+  line-height:1.45;
+  text-align:center !important;
 }
 .patient-chat-thread{
-  border-radius:12px;
-  border:1px solid #bcd1e2;
-  background:linear-gradient(180deg, #fafdff 0%, #f4f9fd 100%);
-  padding:14px;
+  border:0;
+  border-radius:0;
+  background:#eaf1f6;
+  padding:14px 16px;
   min-height:0;
   flex:1 1 auto;
   overflow:auto;
@@ -1208,26 +1364,37 @@ html{scroll-behavior:smooth}
   gap:10px;
 }
 .patient-chat-composer{
-  border-radius:12px;
-  border:1px solid #bcd1e2;
-  background:#fbfdff;
-  padding:10px;
+  border:0;
+  border-top:1px solid #d5e3ee;
+  border-radius:0;
+  background:#f7fafc;
+  padding:10px 12px 12px;
   display:flex;
   flex-direction:column;
-  gap:8px;
+  gap:6px;
   flex:0 0 auto;
 }
 .patient-chat-message{
-  border-radius:16px;
-  padding:8px 10px;
+  border-radius:14px;
+  padding:8px 11px 6px;
   width:fit-content;
-  max-width:min(68%, 560px);
-  box-shadow:0 2px 8px rgba(18, 41, 58, .08);
+  max-width:min(72%, 640px);
+  box-shadow:0 1px 2px rgba(18, 41, 58, .08);
+}
+.patient-chat-message strong{
+  display:block;
+  margin:0 0 2px;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.01em;
+  opacity:.75;
 }
 .patient-chat-message p{
   margin:0;
-  font-size:13px;
-  line-height:1.35;
+  font-size:14px;
+  line-height:1.4;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
 }
 .patient-chat-time{
   display:block;
@@ -1338,47 +1505,93 @@ html{scroll-behavior:smooth}
 }
 .patient-chat-input-shell{
   display:grid;
-  grid-template-columns:auto 1fr auto;
-  align-items:center;
+  grid-template-columns:minmax(0, 1fr) auto;
+  align-items:end;
   gap:8px;
-  border:1px solid #bfd1df;
-  border-radius:14px;
+  border:1px solid #c5d7e6;
+  border-radius:22px;
   background:#fff;
-  padding:6px;
+  padding:6px 6px 6px 14px;
 }
-.patient-chat-form textarea{
+.patient-chat-input-shell:focus-within{
+  border-color:#8eacc4;
+}
+.patient-chat-input-shell textarea,
+.patient-chat-form textarea,
+.operator-thread .chat-live-form textarea{
   width:100%;
-  min-height:36px;
-  max-height:180px;
+  min-height:38px;
+  max-height:140px;
   overflow-y:auto;
   border:none;
   border-radius:8px;
-  padding:8px 10px;
+  padding:8px 4px;
   background:transparent;
   color:#1d2e3f;
   font:inherit;
-  font-size:14px;
-  line-height:1.3;
+  font-size:15px;
+  line-height:1.35;
   resize:none;
 }
-.patient-chat-form textarea:focus{
+.patient-chat-input-shell textarea:focus,
+.patient-chat-form textarea:focus,
+.operator-thread .chat-live-form textarea:focus{
   outline:none;
 }
 .patient-chat-send-btn{
-  width:36px;
-  height:36px;
+  width:40px;
+  height:40px;
   border-radius:999px;
-  border:1px solid #173b60;
-  background:#1f4f7f;
+  border:0;
+  background:#2c4f6b;
   color:#fff;
   display:grid;
   place-items:center;
   cursor:pointer;
   flex:0 0 auto;
 }
+.patient-chat-send-btn:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+}
 .patient-chat-send-btn svg{
   width:18px;
   height:18px;
+}
+.patient-chat-load-older{
+  align-self:center;
+  border:0;
+  border-radius:999px;
+  background:#dce8f2;
+  color:#2c4f6b;
+  font:inherit;
+  font-size:12px;
+  font-weight:700;
+  padding:6px 12px;
+  cursor:pointer;
+}
+.patient-chat-load-older:disabled{
+  opacity:.6;
+  cursor:wait;
+}
+.patient-chat-status,
+.patient-chat-status-error,
+.patient-chat-typing{
+  margin:0;
+  text-align:center;
+  font-size:13px;
+  color:#4d667c;
+}
+.patient-chat-thread > .patient-chat-status,
+.patient-chat-thread > .patient-chat-status-error{
+  margin:auto 0;
+}
+.patient-chat-status-error{
+  color:#9a3140;
+}
+.patient-chat-typing{
+  font-size:12px;
+  font-weight:700;
 }
 
 /* Promemoria WA — stili conservati per ripristino futuro
@@ -2701,3 +2914,497 @@ html{scroll-behavior:smooth}
   }
 }
 
+
+.desktop-root.private-app-shell .patient-main-documents .patient-documents-layout.is-previewing > :not(.patient-pdf-viewer, .patient-pdf-loading) {
+  display: none !important;
+}
+
+.patient-pdf-viewer {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  align-content: stretch;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  gap: 0.55rem;
+  min-width: 0;
+  padding: 1.15rem 1.25rem 1rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+}
+
+.patient-pdf-toolbar {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0.1rem 0 0.15rem;
+}
+
+.patient-pdf-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 0.15rem 0 0.35rem;
+  border: 0;
+  border-bottom: 1px solid #2c4f6b;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+
+.patient-pdf-back-arrow {
+  flex: 0 0 auto;
+  color: #2c4f6b;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.patient-pdf-toolbar h2,
+.patient-pdf-back h2 {
+  margin: 0;
+  font-size: clamp(1.05rem, 2.2vw, 1.55rem);
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.patient-pdf-status {
+  margin: 0;
+  padding: 0.75rem 0.25rem;
+}
+
+.patient-pdf-preview-shell {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 0.35rem;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.patient-pdf-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 0;
+  flex: 0 0 auto;
+}
+
+.patient-pdf-preview {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #d0dee9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #eef2f4;
+  cursor: zoom-in;
+}
+.patient-pdf-preview .patient-pdf-page-stage{
+  position:absolute;
+  inset:0;
+}
+
+.patient-pdf-preview-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 0.55rem;
+  transform: translateX(-50%);
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(29, 46, 63, .72);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.patient-pdf-nav {
+  min-width: 1.6rem;
+  height: 1.6rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #2c4f6b;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.patient-pdf-nav:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.patient-pdf-page-indicator {
+  margin: 0;
+  text-align: center;
+  font-size: 0.82rem;
+  color: #4d667c;
+  white-space: nowrap;
+}
+
+.patient-pdf-page-stage {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.patient-pdf-page-stage canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.patient-pdf-page-stage canvas[hidden] {
+  display: none;
+}
+
+.patient-pdf-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 0.35rem;
+  padding: 3.1rem 0.55rem 0.45rem;
+  background: rgba(10, 18, 28, .88);
+  overflow: hidden;
+}
+
+.patient-pdf-fullscreen-close {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  z-index: 2;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: #2c4f6b;
+  color: #fff;
+  font-size: 1.7rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.patient-pdf-fullscreen-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #eef2f4;
+}
+.patient-pdf-fullscreen-stage .patient-pdf-page-stage{
+  position:absolute;
+  inset:0;
+}
+
+.patient-pdf-pager-full .patient-pdf-nav,
+.patient-pdf-pager-full .patient-pdf-page-indicator {
+  color: #e8f1f8;
+}
+
+@media print {
+  .patient-documents-layout {
+    display: none !important;
+  }
+}
+
+.desktop-root button:focus-visible {
+  outline: 3px solid #2677b1;
+  outline-offset: 3px;
+}
+
+.patient-chat-thread [role="log"] {
+  display: flex;
+  flex-direction: column;
+  gap: .55rem;
+}
+
+.operator-area:not(.private-login-view) {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.operator-area:not(.private-login-view) .site {
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+
+.operator-workspace {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+  max-height: none;
+  overflow: hidden;
+  padding-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.operator-area .operator-workspace .patient-workspace-wrap,
+.operator-area .operator-workspace .container,
+.operator-area .operator-workspace .patient-workspace-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.operator-area .operator-workspace .patient-workspace-wrap {
+  padding: .65rem 0 .85rem;
+}
+
+.operator-area .operator-workspace .patient-workspace-panel {
+  overflow: hidden;
+}
+
+.operator-page-header {
+  margin-bottom: .85rem;
+  flex: 0 0 auto;
+}
+
+.desktop-root .operator-page-header .offers-eyebrow {
+  margin: 0 0 .35rem;
+}
+
+.desktop-root .operator-page-header .offers-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.operator-inbox {
+  display: grid;
+  grid-template-columns: minmax(14rem, .75fr) minmax(0, 1.6fr);
+  align-items: stretch;
+  gap: 1rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.desktop-root .operator-queue,
+.desktop-root .operator-thread {
+  padding: 0;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.operator-queue-list {
+  display: grid;
+  align-content: start;
+  gap: .45rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: .25rem;
+}
+
+.operator-queue-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "name badge"
+    "time time";
+  align-items: center;
+  column-gap: .75rem;
+  row-gap: .25rem;
+  justify-items: stretch;
+  text-align: left;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.operator-queue-item > strong {
+  grid-area: name;
+  min-width: 0;
+}
+
+.operator-queue-item > time {
+  grid-area: time;
+  color: #3e5e77;
+  font-size: .82rem;
+}
+
+.operator-queue-item > .patient-status-badge {
+  grid-area: badge;
+  justify-self: end;
+  min-height: 1.4rem;
+  padding: 0 .55rem;
+  font-size: .62rem;
+  letter-spacing: .02em;
+}
+
+.operator-queue-item[aria-pressed="true"] {
+  border-color: #5b8ab1;
+  background: #e2eef7;
+}
+
+.operator-thread-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+  margin-bottom: .55rem;
+  flex: 0 0 auto;
+}
+
+.operator-thread-heading h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.operator-thread .patient-chat-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+
+.operator-thread .patient-chat-privacy {
+  display: none;
+}
+
+.operator-area button.btn {
+  border: 0;
+}
+
+.operator-area button.btn:disabled {
+  opacity: .6;
+}
+
+.operator-area:not(.private-login-view) .nav-right .btn {
+  min-height: 36px;
+  padding: 0 16px;
+  font-size: 13px;
+}
+
+.operator-thread .patient-chat-thread {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+
+.operator-thread .patient-chat-composer {
+  flex: 0 0 auto;
+}
+
+.operator-back {
+  display: none !important;
+}
+
+.operator-knowledge.patient-document-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .85rem;
+  overflow: hidden;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+}
+
+.operator-knowledge-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex: 0 0 auto;
+}
+
+.operator-knowledge-toolbar .offers-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.operator-knowledge-save {
+  flex: 0 0 auto;
+  min-width: 7.5rem;
+  justify-content: center;
+  text-align: center;
+}
+
+.operator-knowledge-save-mobile {
+  display: none !important;
+}
+
+.operator-knowledge p,
+.operator-knowledge .patient-auth-label,
+.operator-knowledge .patient-auth-error,
+.operator-knowledge .patient-empty-state {
+  flex: 0 0 auto;
+}
+
+.operator-knowledge p {
+  margin: 0;
+}
+
+.operator-knowledge-status {
+  display: none;
+}
+
+.operator-knowledge .operator-knowledge-input {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(1.5em * 4 + 1.5rem);
+  max-height: calc(1.5em * 4 + 1.5rem);
+  height: calc(1.5em * 4 + 1.5rem);
+  padding: .75rem;
+  line-height: 1.5;
+  overflow-x: hidden;
+  overflow-y: auto;
+  resize: none;
+  field-sizing: fixed;
+}
+
+.operator-thread-placeholder,
+.operator-queue .patient-empty-state {
+  margin: 0;
+}
