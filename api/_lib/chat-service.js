@@ -1,5 +1,5 @@
 import { ChatError } from './chat-db.js';
-import { assistantConfigured, assistantReply, clarification, courtesyReply, defaultAssistantPrompt, isTimeFollowUp, knownServiceReply, mayAskAssistant, needsOperator, openingHoursQuestion, operatorNotice } from './chat-ai.js';
+import { assistantConfigured, assistantReply, defaultAssistantPrompt, needsOperator, operatorNotice } from './chat-ai.js';
 
 const PAGE_SIZE = 60;
 const defaultState = 'assistant';
@@ -134,58 +134,26 @@ export async function submitPatientMessage(store, env, patientId, body) {
   }
 
   const messageId = createdMsg.data?.Id;
-  const humanOnly = Boolean(body?.humanOnly);
-  const courtesy = !humanOnly && courtesyReply(text);
-  if (courtesy) {
-    await writeAssistantMessage(store, patientId, courtesy);
-    return getConversation(store, patientId);
-  }
-
-  let question = text;
-  if (!humanOnly && isTimeFollowUp(text) && Number.isSafeInteger(Number(messageId))) {
-    const recent = messagesForPatient(await store.listMessages(), patientId).filter(message =>
-      Number(message.Id) < Number(messageId) && message.Author === 'patient' &&
-      Date.parse(message.CreatedAt) >= Date.now() - 30 * 60_000 &&
-      typeof message.Body === 'string' && !courtesyReply(message.Body)
-    );
-    const previous = recent.find(message => !isTimeFollowUp(message.Body));
-    question = openingHoursQuestion(text, previous?.Body ?? recent[0]?.Body);
-    if (!question) {
-      await writeAssistantMessage(store, patientId, 'Si riferisce all’orario di apertura dello studio? Per quale giorno?');
-      return getConversation(store, patientId);
-    }
-  }
-  const canRespond = !humanOnly && !needsOperator(question);
-  const canUseAssistant = canRespond && Boolean(env.OPENAI_API_KEY && mayAskAssistant(question, false));
-  const knowledgeRow = canRespond
-    ? await store.getKnowledge()
-    : null;
-  const knowledge = readKnowledge(knowledgeRow?.Body ?? '');
-  const known = canRespond && knownServiceReply(question, knowledge.body);
-  if (known) {
-    await writeAssistantMessage(store, patientId, known);
-    return getConversation(store, patientId);
-  }
-
-  async function lastReplyWasClarification() {
-    return messagesForPatient(await store.listMessages(), patientId)
-      .find(message => Number(message.Id) < Number(messageId) && message.Author !== 'patient')?.Body === clarification;
-  }
-
-  const canAnswer = canUseAssistant && assistantConfigured(env, knowledge.body.trim());
+  const eligible = !body?.humanOnly && text.length <= 650 && !needsOperator(text) && Boolean(env.OPENAI_API_KEY);
+  const knowledge = readKnowledge(eligible ? (await store.getKnowledge())?.Body ?? '' : '');
+  const canAnswer = eligible && assistantConfigured(env, knowledge.body.trim());
+  const context = canAnswer
+    ? messagesForPatient(await store.listMessages(), patientId)
+      .filter(message => Number(message.Id) < Number(messageId) &&
+        Date.parse(message.CreatedAt) >= Date.now() - 30 * 60_000 &&
+        typeof message.Body === 'string' && message.Body.length <= 650 &&
+        (message.Author === 'assistant' ? message.Body !== operatorNotice
+          : message.Author === 'patient' && !needsOperator(message.Body)))
+      .slice(0, 6).reverse().map(({ Author, Body }) => ({ author: Author, text: Body }))
+    : [];
 
   if (thread.State === 'waiting') {
     if (canAnswer) {
-      const answer = await assistantReply(env, knowledge, question);
-      if (answer && answer !== clarification && (await store.getThread(patientId))?.State === 'waiting') {
+      const answer = await assistantReply(env, knowledge, text, context);
+      if (answer && (await store.getThread(patientId))?.State === 'waiting') {
         await writeAssistantMessage(store, patientId, answer);
       }
     }
-    return getConversation(store, patientId);
-  }
-  if (thread.State === defaultState && canRespond && !canUseAssistant &&
-    text.length <= 160 && !(await lastReplyWasClarification())) {
-    await writeAssistantMessage(store, patientId, clarification);
     return getConversation(store, patientId);
   }
   if (thread.State === 'processing' || !canAnswer || !Number.isSafeInteger(Number(messageId))) {
@@ -194,10 +162,10 @@ export async function submitPatientMessage(store, env, patientId, body) {
   }
 
   await setState(store, patientId, 'processing', messageId);
-  const answer = await assistantReply(env, knowledge, question);
+  const answer = await assistantReply(env, knowledge, text, context);
   const latestThread = await store.getThread(patientId);
   if (latestThread && Number(latestThread.PendingMessage) === Number(messageId)) {
-    if (answer && (answer !== clarification || !(await lastReplyWasClarification()))) {
+    if (answer) {
       await writeAssistantMessage(store, patientId, answer);
       await setState(store, patientId, defaultState);
     } else {
