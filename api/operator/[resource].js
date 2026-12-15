@@ -3,10 +3,11 @@ import { ChatError } from '../_lib/chat-db.js';
 import { createLogixChatStore } from '../_lib/logix-chat-store.js';
 import { endOperatorSession, getOperator, operatorLogin, OPERATOR_COOKIE } from '../_lib/operator-auth.js';
 import { getConversation, getKnowledge, listConversations, saveKnowledge, submitOperatorMessage } from '../_lib/chat-service.js';
+import { assistantReply, needsOperator } from '../_lib/chat-ai.js';
 
 const methods = new Map([
   ['login', ['POST']], ['logout', ['POST']], ['session', ['GET']], ['inbox', ['GET']],
-  ['thread', ['POST']], ['chat', ['POST']], ['knowledge', ['GET', 'PUT']],
+  ['thread', ['POST']], ['chat', ['POST']], ['knowledge', ['GET', 'PUT']], ['assistant-preview', ['POST']],
 ]);
 
 export default async function handler(request, response) {
@@ -36,6 +37,11 @@ export default async function handler(request, response) {
     const operator = await getOperator(store, config, request);
     if (!operator) return sendJson(response, 401, { error: 'OPERATOR_SESSION_REQUIRED' });
     if (resource === 'session') return sendJson(response, 200, operator);
+    if (resource === 'assistant-preview') {
+      const text = typeof request.body?.text === 'string' ? request.body.text.trim() : '';
+      if (!text || text.length > 650 || needsOperator(text)) return sendJson(response, 400, { error: 'INVALID_MESSAGE' });
+      return sendJson(response, 200, { answer: await assistantReply(env, await getKnowledge(store, env), text) });
+    }
     if (resource === 'knowledge') {
       const knowledge = request.method === 'GET'
         ? await getKnowledge(store, env) : await saveKnowledge(store, env, operator.username, request.body);

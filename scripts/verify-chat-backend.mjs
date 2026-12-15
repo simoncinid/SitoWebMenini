@@ -69,6 +69,10 @@ try {
     const method = (options.method || 'GET').toUpperCase();
     const body = options.body ? JSON.parse(options.body) : null;
 
+    if (url === 'https://api.openai.com/v1/vector_stores/vs_test/search') {
+      assert.equal(typeof body.query, 'string');
+      return Response.json({ data: [{ content: [{ type: 'text', text: 'Orari studio: lunedi-venerdi 09:00-19:00.' }] }] });
+    }
     if (url.startsWith('https://api.openai.com/v1/responses')) {
       const userParts = body.input[0].content;
       assert.ok(userParts.some(p => p.type === 'input_text' && p.text.includes('BASE DI CONOSCENZA')));
@@ -76,17 +80,15 @@ try {
       assistantQuestions.push(question);
       assistantContexts.push(userParts.at(-2).text);
       const hours = 'Orari studio: lunedi-venerdi 09:00-19:00.';
-      let reply = { decision: 'answer', reply: hours, evidence: [hours] };
-      const serviceQuote = 'Lo studio offre corone dentali e cure conservative.';
-      if (/carie/i.test(question)) reply = { decision: 'answer', reply: 'Sì, lo studio si occupa di carie.', evidence: [serviceQuote] };
-      if (/corone/i.test(question)) reply = { decision: 'answer', reply: 'Sì, lo studio realizza corone dentali.', evidence: [serviceQuote] };
-      if (/grazie|^ok$|ci siete/i.test(question) && !/corone/i.test(question)) reply = { decision: 'social', reply: 'Sono a disposizione!', evidence: [] };
+      let reply = { decision: 'answer', reply: hours, source_ids: [2] };
+      if (/carie/i.test(question)) reply = { decision: 'answer', reply: 'Sì, lo studio si occupa di carie.', source_ids: [1] };
+      if (/corone/i.test(question)) reply = { decision: 'answer', reply: 'Sì, lo studio realizza corone dentali.', source_ids: [1] };
+      if (/grazie|^ok$|ci siete/i.test(question) && !/corone/i.test(question)) reply = { decision: 'social', reply: 'Sono a disposizione!', source_ids: [] };
       assert.ok(body.instructions.includes(prompt));
-      assert.deepEqual(body.tools, [{ type: 'file_search', vector_store_ids: ['vs_test'], max_num_results: 3 }]);
-      assert.deepEqual(body.include, ['file_search_call.results']);
+      assert.ok(userParts[0].text.includes(hours));
       return Response.json({
         status: 'completed',
-        output: [{ type: 'file_search_call', results: [{ text: 'Orari studio: lunedi-venerdi 09:00-19:00.' }] }, {
+        output: [{
           type: 'message',
           content: [{
             type: 'output_text',
