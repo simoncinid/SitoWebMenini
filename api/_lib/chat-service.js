@@ -1,5 +1,5 @@
 import { ChatError } from './chat-db.js';
-import { assistantConfigured, assistantReply, defaultAssistantPrompt, mayAskAssistant, operatorNotice } from './chat-ai.js';
+import { assistantConfigured, assistantReply, courtesyReply, defaultAssistantPrompt, isTimeFollowUp, mayAskAssistant, openingHoursQuestion, operatorNotice } from './chat-ai.js';
 
 const PAGE_SIZE = 60;
 const defaultState = 'assistant';
@@ -44,27 +44,25 @@ async function setState(store, patientId, state, pendingMessage = null) {
   });
 }
 
-async function handoff(store, patientId) {
+async function writeAssistantMessage(store, patientId, text) {
   await store.createMessage({
     PatientId: Number(patientId),
     Author: 'assistant',
     OperatorName: null,
-    Body: operatorNotice,
+    Body: text,
     RequestId: null,
   });
+}
+
+async function handoff(store, patientId) {
+  await writeAssistantMessage(store, patientId, operatorNotice);
   await setState(store, patientId, 'waiting');
 }
 
 async function settleThreadIfExpired(store, thread) {
   if (!isExpiredProcessing(thread)) return thread;
   const updated = await setState(store, String(thread.PatientId), 'waiting');
-  await store.createMessage({
-    PatientId: Number(thread.PatientId),
-    Author: 'assistant',
-    OperatorName: null,
-    Body: operatorNotice,
-    RequestId: null,
-  });
+  await writeAssistantMessage(store, String(thread.PatientId), operatorNotice);
   return updated ?? { ...thread, State: 'waiting', PendingMessage: null, PendingUntil: null };
 }
 
@@ -136,33 +134,54 @@ export async function submitPatientMessage(store, env, patientId, body) {
   }
 
   const messageId = createdMsg.data?.Id;
-  const canUseAssistant = Boolean(env.OPENAI_API_KEY && mayAskAssistant(text, body?.humanOnly));
+  const humanOnly = Boolean(body?.humanOnly);
+  const courtesy = !humanOnly && courtesyReply(text);
+  if (courtesy) {
+    await writeAssistantMessage(store, patientId, courtesy);
+    return getConversation(store, patientId);
+  }
+
+  let question = text;
+  if (!humanOnly && isTimeFollowUp(text) && Number.isSafeInteger(Number(messageId))) {
+    const recent = messagesForPatient(await store.listMessages(), patientId).filter(message =>
+      Number(message.Id) < Number(messageId) && message.Author === 'patient' &&
+      Date.parse(message.CreatedAt) >= Date.now() - 30 * 60_000 &&
+      typeof message.Body === 'string' && !courtesyReply(message.Body)
+    );
+    const previous = recent.find(message => !isTimeFollowUp(message.Body));
+    question = openingHoursQuestion(text, previous?.Body ?? recent[0]?.Body);
+    if (!question) {
+      await writeAssistantMessage(store, patientId, 'Si riferisce all’orario di apertura dello studio? Per quale giorno?');
+      return getConversation(store, patientId);
+    }
+  }
+  const canUseAssistant = Boolean(env.OPENAI_API_KEY && mayAskAssistant(question, humanOnly));
   const knowledgeRow = canUseAssistant
     ? await store.getKnowledge()
     : null;
   const knowledge = readKnowledge(knowledgeRow?.Body ?? '');
+  const canAnswer = canUseAssistant && assistantConfigured(env, knowledge.body.trim());
 
   if (thread.State === 'waiting') {
-    await setState(store, patientId, 'waiting');
+    if (canAnswer) {
+      const answer = await assistantReply(env, knowledge, question);
+      if (answer && (await store.getThread(patientId))?.State === 'waiting') {
+        await writeAssistantMessage(store, patientId, answer);
+      }
+    }
     return getConversation(store, patientId);
   }
-  if (thread.State === 'processing' || !canUseAssistant || !assistantConfigured(env, knowledge.body.trim()) || !Number.isSafeInteger(Number(messageId))) {
+  if (thread.State === 'processing' || !canAnswer || !Number.isSafeInteger(Number(messageId))) {
     await handoff(store, patientId);
     return getConversation(store, patientId);
   }
 
   await setState(store, patientId, 'processing', messageId);
-  const answer = await assistantReply(env, knowledge, text);
+  const answer = await assistantReply(env, knowledge, question);
   const latestThread = await store.getThread(patientId);
   if (latestThread && Number(latestThread.PendingMessage) === Number(messageId)) {
     if (answer) {
-      await store.createMessage({
-        PatientId: Number(patientId),
-        Author: 'assistant',
-        OperatorName: null,
-        Body: answer,
-        RequestId: null,
-      });
+      await writeAssistantMessage(store, patientId, answer);
       await setState(store, patientId, defaultState);
     } else {
       await handoff(store, patientId);

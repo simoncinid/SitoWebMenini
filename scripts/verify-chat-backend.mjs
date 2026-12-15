@@ -19,6 +19,7 @@ class MockResponse extends Writable {
 
 const origin = 'https://example.test';
 const realFetch = globalThis.fetch;
+const assistantQuestions = [];
 
 const db = {
   operators: new Map(),
@@ -70,6 +71,7 @@ try {
     if (url.startsWith('https://api.openai.com/v1/responses')) {
       const userParts = body.input[0].content;
       assert.ok(userParts.some(p => p.type === 'input_text' && p.text.includes('BASE DI CONOSCENZA')));
+      assistantQuestions.push(userParts.at(-1).text);
       assert.ok(body.instructions.includes(prompt));
       assert.deepEqual(body.tools, [{ type: 'file_search', vector_store_ids: ['vs_test'], max_num_results: 3 }]);
       assert.deepEqual(body.include, ['file_search_call.results']);
@@ -269,6 +271,28 @@ try {
   assert.equal(retryAi.statusCode, 200);
   assert.equal(retryAi.body.messages.length, 2);
 
+  const patientMessage = (text, sequence) => invoke(patientResourceHandler, {
+    method: 'POST',
+    resource: 'chat',
+    cookie: patientCookie,
+    headers: { 'x-patient-session': patientSessionId },
+    body: { text, requestId: `44444444-4444-4444-8444-${String(sequence).padStart(12, '0')}` },
+  });
+  const calls = assistantQuestions.length;
+  for (const [sequence, text] of ['bene grazie', 'ok', 'ci siete??'].entries()) {
+    const reply = await patientMessage(text, sequence);
+    assert.equal(reply.body.state, 'assistant');
+    assert.equal(reply.body.messages.at(-1).author, 'assistant');
+    assert.doesNotMatch(reply.body.messages.at(-1).text, /inoltrato/i);
+  }
+  assert.equal(assistantQuestions.length, calls);
+
+  const opening = await patientMessage('Ciao, martedì siete aperti?', 3);
+  assert.equal(opening.body.state, 'assistant');
+  const followUp = await patientMessage('A che ora?', 4);
+  assert.equal(followUp.body.state, 'assistant');
+  assert.match(assistantQuestions.at(-1), /Quali sono gli orari di apertura dello studio il martedi\?/);
+
   // Personal message -> handoff to waiting
   const req2 = '22222222-2222-4222-8222-222222222222';
   const askHuman = await invoke(patientResourceHandler, {
@@ -280,7 +304,15 @@ try {
   });
   assert.equal(askHuman.statusCode, 200);
   assert.equal(askHuman.body.state, 'waiting');
-  const lastId = askHuman.body.messages.at(-1).id;
+  const callsBeforeCourtesy = assistantQuestions.length;
+  const pendingCourtesy = await patientMessage('Perfetto, grazie!', 5);
+  assert.equal(pendingCourtesy.body.state, 'waiting');
+  assert.doesNotMatch(pendingCourtesy.body.messages.at(-1).text, /inoltrato/i);
+  assert.equal(assistantQuestions.length, callsBeforeCourtesy);
+  const pendingQuestion = await patientMessage('Quali sono gli orari?', 6);
+  assert.equal(pendingQuestion.body.state, 'waiting');
+  assert.equal(pendingQuestion.body.messages.at(-1).text, 'Orari studio: lunedi-venerdi 09:00-19:00.');
+  const lastId = pendingQuestion.body.messages.at(-1).id;
 
   // 4. Operator inbox + reply + optimistic lastMessageId check
   const inbox = await invoke(operatorHandler, { resource: 'inbox', cookie: opCookie });
