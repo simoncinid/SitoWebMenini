@@ -1461,8 +1461,10 @@ html{scroll-behavior:smooth}
   height:1px;
   background:#2b6798;
 }
-.patient-chat-patient{
+.patient-chat-message[data-outgoing="true"]{
   margin-left:auto;
+}
+.patient-chat-patient{
   background:linear-gradient(180deg, #d2e9ff 0%, #c5e1f8 100%);
   color:#1b3449;
 }

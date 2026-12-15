@@ -167,7 +167,11 @@ export default function ConversationPanel({ operator = false, load, send, onExpi
           {(pendingMessage ? [...messages, pendingMessage] : messages).map((message) => {
             const showAuthor = operator || message.author !== 'patient';
             return (
-              <article key={message.id} className={`patient-chat-message patient-chat-${styles[message.author]}`}>
+              <article
+                key={message.id}
+                className={`patient-chat-message patient-chat-${styles[message.author]}`}
+                data-outgoing={operator ? message.author !== 'patient' : message.author === 'patient'}
+              >
                 {showAuthor ? <strong>{labels[message.author]}</strong> : null}
                 <p>{message.text}</p>
                 {message === pendingMessage
