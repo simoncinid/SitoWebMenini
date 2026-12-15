@@ -131,7 +131,7 @@ export function serverFetch(config, url, options = {}) {
   });
 }
 
-export function logixFetch(config, path, { token, method = 'GET', body, accept = 'application/json' } = {}) {
+export function logixApiFetch(config, path, { token, method = 'GET', body, accept = 'application/json' } = {}) {
   const headers = { Accept: accept, 'X-Token': config.apiToken };
   if (config.proxySecret) {
     headers['X-Proxy-Secret'] = config.proxySecret;
@@ -139,10 +139,14 @@ export function logixFetch(config, path, { token, method = 'GET', body, accept =
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
-  if (body) {
+  if (body !== undefined) {
     headers['Content-Type'] = 'application/json';
   }
-  return serverFetch(config, `${config.baseUrl}/PatientApp/${path}`, { method, headers, body });
+  return serverFetch(config, `${config.baseUrl}/${path.replace(/^\/+/, '')}`, { method, headers, body });
+}
+
+export function logixFetch(config, path, options = {}) {
+  return logixApiFetch(config, `PatientApp/${path}`, options);
 }
 
 export async function discardBody(response) {

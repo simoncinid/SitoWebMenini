@@ -1,14 +1,17 @@
 import { createHash, randomBytes, scrypt as derive, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
-import { ChatError, transaction } from './chat-db.js';
+import { ChatError } from './chat-db.js';
 import { createPatientCookie, readPatientCookie } from './patient-gateway.js';
 
 const scrypt = promisify(derive);
 export const OPERATOR_COOKIE = '__Host-menini-operator';
 export const isOperatorName = value => typeof value === 'string' && /^[a-z0-9][a-z0-9._-]{2,63}$/.test(value);
+const emailPattern = /^[a-z0-9][a-z0-9._+-]*@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/;
+const hashPattern = /^[a-f0-9]{32}:[a-f0-9]{64}$/;
 const digest = token => createHash('sha256').update(token).digest('hex');
 const dummyHash = `${'0'.repeat(32)}:${'0'.repeat(64)}`;
 const COOKIE_TIME = 30 * 60_000;
+const LOCK_TIME = 10 * 60_000;
 
 export async function hashOperatorPassword(password) {
   const salt = randomBytes(16).toString('hex');
@@ -16,49 +19,117 @@ export async function hashOperatorPassword(password) {
 }
 
 async function checkPassword(password, hash) {
-  const [salt, expected] = /^[a-f0-9]{32}:[a-f0-9]{64}$/.test(hash) ? hash.split(':') : dummyHash.split(':');
+  const [salt, expected] = hashPattern.test(hash) ? hash.split(':') : dummyHash.split(':');
   return timingSafeEqual(await scrypt(password, salt, 32), Buffer.from(expected, 'hex'));
 }
 
-export async function operatorLogin(db, config, body) {
-  const username = typeof body?.username === 'string' ? body.username.trim().toLowerCase() : '';
+export function readOperatorHashes(env = process.env) {
+  const raw = env.CHAT_OPERATOR_HASHES;
+  if (typeof raw !== 'string' || !raw.trim()) return new Map();
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return new Map();
+    const map = new Map();
+    for (const [key, value] of Object.entries(parsed)) {
+      const name = key.trim().toLowerCase();
+      if (isOperatorName(name) && typeof value === 'string' && hashPattern.test(value)) {
+        map.set(name, value);
+      }
+    }
+    return map;
+  } catch {
+    return new Map();
+  }
+}
+
+export async function operatorLogin(store, config, env, body) {
+  const hashes = readOperatorHashes(env);
+  if (hashes.size === 0) throw new ChatError(503, 'CHAT_NOT_CONFIGURED');
+
+  const identifier = typeof body?.username === 'string' ? body.username.trim().toLowerCase() : '';
+  let username = identifier;
+  if (identifier.length <= 64 && emailPattern.test(identifier)) {
+    try {
+      const aliases = JSON.parse(env.CHAT_OPERATOR_ALIASES || '{}');
+      username = aliases && Object.hasOwn(aliases, identifier) ? aliases[identifier] : '';
+    } catch {
+      username = '';
+    }
+  }
   const password = body?.password;
   if (!isOperatorName(username) || typeof password !== 'string' || !password || password.length > 256) {
     throw new ChatError(401, 'OPERATOR_LOGIN_FAILED');
   }
-  const token = randomBytes(32).toString('base64url');
-  const expiresAt = Date.now() + COOKIE_TIME;
-  const result = await transaction(db, async (tx) => {
-    const { rows } = await tx.query('SELECT *, locked_until > now() AS locked FROM menini_operators WHERE username = $1 FOR UPDATE', [username]);
-    const account = rows[0];
-    if (account?.locked) return 429;
-    if (!await checkPassword(password, account?.password_hash ?? dummyHash) || !account?.enabled) {
-      if (account?.enabled) {
-        await tx.query(`UPDATE menini_operators SET
-          locked_until = CASE WHEN failed_attempts >= 4 THEN now() + interval '10 minutes' END,
-          failed_attempts = CASE WHEN failed_attempts >= 4 THEN 0 ELSE failed_attempts + 1 END
-          WHERE username = $1`, [username]);
-      }
-      return 401;
+
+  const account = await store.getOperator(username);
+  const lockedUntil = account?.LockedUntil ? Date.parse(account.LockedUntil) : NaN;
+  if (Number.isFinite(lockedUntil) && lockedUntil > Date.now()) {
+    throw new ChatError(429, 'RATE_LIMITED');
+  }
+
+  const expectedHash = hashes.get(username);
+  const passwordValid = await checkPassword(password, expectedHash ?? dummyHash);
+  if (!passwordValid || !account?.Enabled || !expectedHash) {
+    if (account?.Enabled) {
+      const attempts = Number(account.FailedAttempts ?? 0);
+      const shouldLock = attempts >= 4;
+      await store.updateOperator(username, {
+        PasswordHash: '',
+        Enabled: true,
+        FailedAttempts: shouldLock ? 0 : attempts + 1,
+        LockedUntil: shouldLock ? new Date(Date.now() + LOCK_TIME).toISOString() : null,
+      });
     }
-    await tx.query('UPDATE menini_operators SET failed_attempts = 0, locked_until = NULL WHERE username = $1', [username]);
-    await tx.query('DELETE FROM menini_operator_sessions WHERE expires_at <= now() OR username = $1', [username]);
-    await tx.query('INSERT INTO menini_operator_sessions (token_hash, username, expires_at) VALUES ($1, $2, $3)', [digest(token), username, new Date(expiresAt)]);
-    return 200;
+    throw new ChatError(401, 'OPERATOR_LOGIN_FAILED');
+  }
+
+  if (Number(account.FailedAttempts ?? 0) > 0 || account.LockedUntil) {
+    await store.updateOperator(username, {
+      PasswordHash: '',
+      Enabled: true,
+      FailedAttempts: 0,
+      LockedUntil: null,
+    });
+  }
+
+  const now = Date.now();
+  const sessions = await store.listOperatorSessions();
+  const toDelete = sessions.filter(s => {
+    const exp = Date.parse(s.ExpiresAt);
+    return s.Username === username || !Number.isFinite(exp) || exp <= now;
   });
-  if (result !== 200) throw new ChatError(result, result === 429 ? 'RATE_LIMITED' : 'OPERATOR_LOGIN_FAILED');
-  return { cookie: createPatientCookie(config, OPERATOR_COOKIE, { token }, expiresAt), username, expiresInMs: Math.max(0, expiresAt - Date.now()) };
+  await Promise.all(toDelete.map(s => store.deleteOperatorSession(s.TokenHash).catch(() => {})));
+
+  const token = randomBytes(32).toString('base64url');
+  const expiresAt = now + COOKIE_TIME;
+  await store.createOperatorSession({
+    TokenHash: digest(token),
+    Username: username,
+    ExpiresAt: new Date(expiresAt).toISOString(),
+  });
+
+  return {
+    cookie: createPatientCookie(config, OPERATOR_COOKIE, { token }, expiresAt),
+    username,
+    expiresInMs: Math.max(0, expiresAt - Date.now()),
+  };
 }
 
-export async function getOperator(db, config, request) {
+export async function getOperator(store, config, request) {
   const token = readPatientCookie(request, config, OPERATOR_COOKIE)?.token;
   if (typeof token !== 'string') return null;
-  const { rows } = await db.query(`SELECT o.username, s.expires_at FROM menini_operator_sessions s JOIN menini_operators o USING (username)
-    WHERE o.enabled AND s.token_hash = $1 AND s.expires_at > now()`, [digest(token)]);
-  return rows[0] ? { username: rows[0].username, expiresInMs: Math.max(0, rows[0].expires_at.getTime() - Date.now()) } : null;
+  const session = await store.getOperatorSession(digest(token));
+  if (!session) return null;
+  const expiresAt = Date.parse(session.ExpiresAt);
+  if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) return null;
+  const account = await store.getOperator(session.Username);
+  if (!account?.Enabled) return null;
+  return { username: account.Username, expiresInMs: Math.max(0, expiresAt - Date.now()) };
 }
 
-export async function endOperatorSession(db, config, request) {
+export async function endOperatorSession(store, config, request) {
   const token = readPatientCookie(request, config, OPERATOR_COOKIE)?.token;
-  if (typeof token === 'string') await db.query('DELETE FROM menini_operator_sessions WHERE token_hash = $1', [digest(token)]);
+  if (typeof token === 'string') {
+    await store.deleteOperatorSession(digest(token));
+  }
 }

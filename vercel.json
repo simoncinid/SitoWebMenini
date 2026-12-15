@@ -3,6 +3,7 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "crons": [{ "path": "/api/cron/purge-chat", "schedule": "0 3 * * *" }],
   "rewrites": [{ "source": "/operatore", "destination": "/index.html" }],
   "headers": [
     {
