@@ -113,6 +113,7 @@ function OperatorInbox({ onExpired, onWaitingCount }: ExpiryProps & { onWaitingC
       {selected ? (
         <section className="operator-thread" aria-labelledby="operator-thread-title">
           <header className="operator-thread-heading">
+            <span className="operator-thread-list-title" aria-hidden="true">Conversazioni</span>
             <h2 id="operator-thread-title" tabIndex={-1} ref={threadTitle}>
               <span className="operator-thread-name">{selectedLabel}</span>
               <button

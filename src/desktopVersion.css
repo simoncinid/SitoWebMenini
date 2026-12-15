@@ -3332,7 +3332,8 @@ html{scroll-behavior:smooth}
   flex: 0 0 auto;
 }
 
-.operator-back {
+.operator-back,
+.operator-thread-list-title {
   display: none;
 }
 
