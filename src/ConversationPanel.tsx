@@ -17,6 +17,7 @@ export default function ConversationPanel({ operator = false, load, send, onExpi
   const [state, setState] = useState<ChatState>('assistant');
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
+  const [pendingMessage, setPendingMessage] = useState<ChatMessage | null>(null);
   const [statusError, setStatusError] = useState('');
   const [sendError, setSendError] = useState('');
   const [ready, setReady] = useState(false);
@@ -69,7 +70,7 @@ export default function ConversationPanel({ operator = false, load, send, onExpi
 
   useEffect(() => {
     if (scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight;
-  }, [lastId]);
+  }, [lastId, pendingMessage]);
 
   async function loadEarlier() {
     const signal = lifetime.current?.signal;
@@ -95,13 +96,20 @@ export default function ConversationPanel({ operator = false, load, send, onExpi
     event?.preventDefault();
     const text = draft.trim();
     const signal = lifetime.current?.signal;
-    if (!text || !signal || sending || !ready) return;
+    if (!text || !signal || sending || !ready || (operator && !lastId)) return;
     const previous = retry.current;
     const request = previous?.text === text
       ? previous
       : { text, humanOnly: false, requestId: crypto.randomUUID(), lastMessageId: lastId ?? '' };
     retry.current = request;
     setSendError('');
+    setPendingMessage({
+      id: request.requestId,
+      author: operator ? 'operator' : 'patient',
+      text,
+      createdAt: new Date().toISOString(),
+    });
+    setDraft('');
     setSending(true);
     try {
       const page = await send(request, signal);
@@ -109,16 +117,19 @@ export default function ConversationPanel({ operator = false, load, send, onExpi
       merge(page);
       if (!historyPageLoaded.current) setHasOlder(page.hasOlder);
       retry.current = null;
-      setDraft('');
     } catch (error) {
       if (signal.aborted) return;
       if (error instanceof ChatApiError && error.status === 401) onExpired();
       else {
+        setDraft(text);
         if (error instanceof ChatApiError && error.status === 409) retry.current = null;
         setSendError(chatError(error, 'Non è stato possibile confermare l’invio. Riprova.'));
       }
     } finally {
-      if (!signal.aborted) setSending(false);
+      if (!signal.aborted) {
+        setPendingMessage(null);
+        setSending(false);
+      }
     }
   }
 
@@ -151,15 +162,17 @@ export default function ConversationPanel({ operator = false, load, send, onExpi
         )}
         {statusError && <p className="patient-chat-status-error" role="alert">{statusError}</p>}
         {!ready && !statusError && <p className="patient-chat-status" role="status">Caricamento conversazione…</p>}
-        {ready && messages.length === 0 && <p className="patient-chat-status">Nessun messaggio. Scrivi per iniziare.</p>}
+        {ready && messages.length === 0 && !pendingMessage && <p className="patient-chat-status">Nessun messaggio. Scrivi per iniziare.</p>}
         <div role="log" aria-label="Messaggi della conversazione">
-          {messages.map((message) => {
+          {(pendingMessage ? [...messages, pendingMessage] : messages).map((message) => {
             const showAuthor = operator || message.author !== 'patient';
             return (
               <article key={message.id} className={`patient-chat-message patient-chat-${styles[message.author]}`}>
                 {showAuthor ? <strong>{labels[message.author]}</strong> : null}
                 <p>{message.text}</p>
-                <time className="patient-chat-time" dateTime={message.createdAt}>{time.format(new Date(message.createdAt))}</time>
+                {message === pendingMessage
+                  ? <span className="patient-chat-time">Invio in corso…</span>
+                  : <time className="patient-chat-time" dateTime={message.createdAt}>{time.format(new Date(message.createdAt))}</time>}
               </article>
             );
           })}
@@ -167,9 +180,9 @@ export default function ConversationPanel({ operator = false, load, send, onExpi
       </div>
 
       <form className="patient-chat-composer" onSubmit={(event) => void submit(event)}>
-        {(state === 'waiting' || state === 'processing') && (
+        {(state === 'waiting' || state === 'processing' || (!operator && sending)) && (
           <p className="patient-chat-typing" role="status">
-            {state === 'waiting' ? 'In attesa della segreteria…' : 'L’assistente sta rispondendo…'}
+            {state === 'waiting' ? 'In attesa della segreteria…' : state === 'processing' ? 'L’assistente sta rispondendo…' : 'In attesa della risposta…'}
           </p>
         )}
         <div className="patient-chat-input-shell">
