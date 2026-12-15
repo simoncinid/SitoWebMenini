@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { ChatApiError, chatError, type ChatMessage, type ChatState, type Conversation } from './chat-api';
 
-const labels = { patient: 'Tu', assistant: 'Assistente', operator: 'Segreteria' };
+const labels = { patient: 'Paziente', assistant: 'Assistente', operator: 'Segreteria' };
 const styles = { patient: 'patient', assistant: 'bot', operator: 'secretary' };
 const time = new Intl.DateTimeFormat('it-IT', { dateStyle: 'short', timeStyle: 'short' });
 type Draft = { text: string; humanOnly: boolean; requestId: string; lastMessageId: string };

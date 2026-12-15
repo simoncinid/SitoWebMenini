@@ -3333,7 +3333,7 @@ html{scroll-behavior:smooth}
 }
 
 .operator-back {
-  display: none !important;
+  display: none;
 }
 
 .operator-knowledge.patient-document-card {

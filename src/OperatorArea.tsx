@@ -35,6 +35,7 @@ function OperatorInbox({ onExpired, onWaitingCount }: ExpiryProps & { onWaitingC
   const [offset, setOffset] = useState(0);
   const threadTitle = useRef<HTMLHeadingElement>(null);
   const activeQueueItem = useRef<HTMLButtonElement | null>(null);
+  const selectedLabel = patientLabel(selected?.patientName, selected?.patientId);
 
   useEffect(() => {
     if (selected) threadTitle.current?.focus();
@@ -112,8 +113,18 @@ function OperatorInbox({ onExpired, onWaitingCount }: ExpiryProps & { onWaitingC
       {selected ? (
         <section className="operator-thread" aria-labelledby="operator-thread-title">
           <header className="operator-thread-heading">
-            <button type="button" className="btn btn-light operator-back" onClick={() => setSelected(null)}>← Conversazioni</button>
-            <h2 id="operator-thread-title" tabIndex={-1} ref={threadTitle}>{patientLabel(selected.patientName, selected.patientId)}</h2>
+            <h2 id="operator-thread-title" tabIndex={-1} ref={threadTitle}>
+              <span className="operator-thread-name">{selectedLabel}</span>
+              <button
+                type="button"
+                className="operator-back"
+                aria-label={`${selectedLabel}, torna alle conversazioni`}
+                onClick={() => setSelected(null)}
+              >
+                <span aria-hidden="true">←</span>
+                <span className="operator-back-title">{selectedLabel}</span>
+              </button>
+            </h2>
           </header>
           <OperatorConversation key={selected.patientId} patientId={selected.patientId} onExpired={onExpired} />
         </section>
