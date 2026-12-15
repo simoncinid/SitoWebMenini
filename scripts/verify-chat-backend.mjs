@@ -220,7 +220,7 @@ try {
     method: 'PUT',
     resource: 'knowledge',
     cookie: opCookie,
-    body: { version: 0, text: 'Contatti via email.', prompt },
+    body: { version: 0, text: 'Contatti via email. Lo studio offre corone dentali e cure conservative.', prompt },
   });
   assert.equal(kbCreate.statusCode, 200);
   assert.equal(kbCreate.body.version, 1);
@@ -284,6 +284,12 @@ try {
     assert.equal(reply.body.state, 'assistant');
     assert.equal(reply.body.messages.at(-1).author, 'assistant');
     assert.doesNotMatch(reply.body.messages.at(-1).text, /inoltrato/i);
+  }
+  assert.equal(assistantQuestions.length, calls);
+  for (const [sequence, question, expected] of [[7, 'carie?', /si occupa di carie/], [8, 'ok e corone dentali?', /realizza corone dentali/]]) {
+    const reply = await patientMessage(question, sequence);
+    assert.equal(reply.body.state, 'assistant');
+    assert.match(reply.body.messages.at(-1).text, expected);
   }
   assert.equal(assistantQuestions.length, calls);
 

@@ -1,5 +1,5 @@
 import { ChatError } from './chat-db.js';
-import { assistantConfigured, assistantReply, courtesyReply, defaultAssistantPrompt, isTimeFollowUp, mayAskAssistant, openingHoursQuestion, operatorNotice } from './chat-ai.js';
+import { assistantConfigured, assistantReply, clarification, courtesyReply, defaultAssistantPrompt, isTimeFollowUp, knownServiceReply, mayAskAssistant, needsOperator, openingHoursQuestion, operatorNotice } from './chat-ai.js';
 
 const PAGE_SIZE = 60;
 const defaultState = 'assistant';
@@ -155,20 +155,37 @@ export async function submitPatientMessage(store, env, patientId, body) {
       return getConversation(store, patientId);
     }
   }
-  const canUseAssistant = Boolean(env.OPENAI_API_KEY && mayAskAssistant(question, humanOnly));
-  const knowledgeRow = canUseAssistant
+  const canRespond = !humanOnly && !needsOperator(question);
+  const canUseAssistant = canRespond && Boolean(env.OPENAI_API_KEY && mayAskAssistant(question, false));
+  const knowledgeRow = canRespond
     ? await store.getKnowledge()
     : null;
   const knowledge = readKnowledge(knowledgeRow?.Body ?? '');
+  const known = canRespond && knownServiceReply(question, knowledge.body);
+  if (known) {
+    await writeAssistantMessage(store, patientId, known);
+    return getConversation(store, patientId);
+  }
+
+  async function lastReplyWasClarification() {
+    return messagesForPatient(await store.listMessages(), patientId)
+      .find(message => Number(message.Id) < Number(messageId) && message.Author !== 'patient')?.Body === clarification;
+  }
+
   const canAnswer = canUseAssistant && assistantConfigured(env, knowledge.body.trim());
 
   if (thread.State === 'waiting') {
     if (canAnswer) {
       const answer = await assistantReply(env, knowledge, question);
-      if (answer && (await store.getThread(patientId))?.State === 'waiting') {
+      if (answer && answer !== clarification && (await store.getThread(patientId))?.State === 'waiting') {
         await writeAssistantMessage(store, patientId, answer);
       }
     }
+    return getConversation(store, patientId);
+  }
+  if (thread.State === defaultState && canRespond && !canUseAssistant &&
+    text.length <= 160 && !(await lastReplyWasClarification())) {
+    await writeAssistantMessage(store, patientId, clarification);
     return getConversation(store, patientId);
   }
   if (thread.State === 'processing' || !canAnswer || !Number.isSafeInteger(Number(messageId))) {
@@ -180,7 +197,7 @@ export async function submitPatientMessage(store, env, patientId, body) {
   const answer = await assistantReply(env, knowledge, question);
   const latestThread = await store.getThread(patientId);
   if (latestThread && Number(latestThread.PendingMessage) === Number(messageId)) {
-    if (answer) {
+    if (answer && (answer !== clarification || !(await lastReplyWasClarification()))) {
       await writeAssistantMessage(store, patientId, answer);
       await setState(store, patientId, defaultState);
     } else {
