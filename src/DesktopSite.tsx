@@ -3,6 +3,8 @@ import './desktopVersion.css';
 import './mobileVersion.css';
 import { getPatientAppointments, getPatientDocuments, loginPatient, logoutPatient, PatientApiError, type PatientAppointment, type PatientDocument } from './patient-api';
 import { PrivateAreaHeader, PrivateLoginLayout } from './PrivateAreaLayout';
+import CookieBanner from './CookieBanner';
+import { useCookieConsent } from './cookie-consent';
 
 const PatientPdfViewer = lazy(() => import('./PatientPdfViewer'));
 const PatientChat = lazy(() => import('./PatientChat'));
@@ -97,30 +99,32 @@ const GOOGLE_MAPS_URL =
 const GOOGLE_MAPS_EMBED_URL =
   'https://www.google.com/maps?q=Via+S.+Gervasio+3%2Fb%2C+32100+Belluno+(BL)&hl=it&z=16&output=embed';
 const STUDIO_EMAIL = 'segreteria@studiomenini.it';
+const STUDIO_PHONE = '0437 940495';
 const STUDIO_ADDRESS = 'Via S. Gervasio 3/b, 32100 Belluno (BL)';
 const BEFORE_AFTER_CASES: readonly {
   readonly caption: string;
   readonly layout: BeforeAfterItem['layout'];
 }[] = [
-  { caption: 'Sbiancamento professionale e lucidatura finale', layout: 'large' },
-  { caption: 'Faccette in ceramica su incisivi', layout: 'wide' },
+  // Gruppo A: Estetica del sorriso su misura
+  { caption: 'Sbiancamento professionale e lucidatura finale', layout: 'regular' },
+  { caption: 'Faccette in ceramica su incisivi', layout: 'regular' },
   { caption: 'Allineamento invisibile e rifinitura estetica', layout: 'regular' },
-  { caption: 'Ricostruzione composita dente fratturato', layout: 'wide' },
-  { caption: 'Implantologia con corona su misura', layout: 'regular' },
-  { caption: 'Chiusura diastema con faccette minimamente invasive', layout: 'wide' },
-  { caption: 'Pulizia profonda e trattamento gengivale', layout: 'regular' },
+  { caption: 'Chiusura diastema con faccette minimamente invasive', layout: 'regular' },
   { caption: 'Correzione forma dentale con bonding', layout: 'regular' },
-  { caption: 'Sostituzione vecchie otturazioni estetiche', layout: 'regular' },
-  { caption: 'Rialzo del sorriso con riabilitazione', layout: 'large' },
-  { caption: 'Ripristino margini usurati dei denti', layout: 'wide' },
-  { caption: 'Contorno gengivale armonizzato laser', layout: 'regular' },
-  { caption: 'Riabilitazione funzionale arcata superiore', layout: 'wide' },
-  { caption: 'Sbiancamento combinato studio e domiciliare', layout: 'regular' },
-  { caption: 'Correzione rotazioni con allineatori', layout: 'wide' },
-  { caption: 'Faccette additive senza limatura estesa', layout: 'regular' },
+  { caption: 'Rifacimento estetico sorriso anteriore', layout: 'regular' },
+  // Gruppo B: Implantologia e protesi fissa
+  { caption: 'Implantologia con corona su misura', layout: 'regular' },
   { caption: 'Protesi fissa su impianti multipli', layout: 'regular' },
-  { caption: 'Rifacimento estetico sorriso anteriore', layout: 'wide' },
-  { caption: 'Chiusura spazi interdentali con composito', layout: 'regular' },
+  { caption: 'Riabilitazione funzionale arcata superiore', layout: 'regular' },
+  { caption: 'Sostituzione dente mancante con impianto in titanio', layout: 'regular' },
+  { caption: 'Corona in zirconia su impianto anteriore', layout: 'regular' },
+  { caption: 'Rialzo del sorriso con riabilitazione protesica', layout: 'regular' },
+  // Gruppo C: Prevenzione e riabilitazione
+  { caption: 'Pulizia profonda e trattamento gengivale', layout: 'regular' },
+  { caption: 'Sostituzione vecchie otturazioni estetiche', layout: 'regular' },
+  { caption: 'Ricostruzione composita dente fratturato', layout: 'regular' },
+  { caption: 'Ripristino margini usurati dei denti', layout: 'regular' },
+  { caption: 'Contorno gengivale armonizzato laser', layout: 'regular' },
   { caption: 'Ricostruzione post trauma anteriore', layout: 'regular' },
 ];
 
@@ -257,23 +261,7 @@ function getModalImages(_seedText: string): readonly string[] {
   return shuffled.slice(0, 6);
 }
 
-const DESKTOP_CASE_INFO_INDEX_BY_ITEM = new Map<number, number>([
-  [2, 0],
-  [5, 1],
-  [8, 2],
-  [11, 1],
-  [14, 2],
-  [15, 0],
-  [17, 1],
-]);
-
-const MOBILE_CASE_INFO_INDEX_BY_ITEM = new Map<number, number>([
-  [0, 0],
-  [4, 1],
-  [8, 2],
-  [10, 1],
-  [14, 2],
-]);
+const CASE_GROUPS = [0, 1, 2] as const;
 
 const VALUE_PANELS: readonly ValuePanel[] = [
   {
@@ -483,6 +471,7 @@ export default function DesktopSite() {
   const [documentDateTo, setDocumentDateTo] = useState('');
   const [documentPage, setDocumentPage] = useState(0);
   const [mobileDocsPerPage, setMobileDocsPerPage] = useState(4);
+  const { mapsAllowed, reset: resetCookieConsent } = useCookieConsent();
   const documentsListRef = useRef<HTMLDivElement | null>(null);
   /* Promemoria WA
   const [whatsappDate, setWhatsappDate] = useState('2026-05-18');
@@ -493,6 +482,8 @@ export default function DesktopSite() {
   const contactsSectionRef = useRef<HTMLElement | null>(null);
   const contactsImageRef = useRef<HTMLImageElement | null>(null);
   const modalCloseButtonRef = useRef<HTMLButtonElement | null>(null);
+  const heroTitleAnchorRef = useRef<HTMLSpanElement | null>(null);
+  const heroCopyRef = useRef<HTMLParagraphElement | null>(null);
   const syncingFromHistory = useRef(false);
   const historyExtrasRef = useRef<{ modalOpen?: boolean; documentOpen?: boolean }>({});
   const patientSessionRef = useRef(patientSession);
@@ -502,6 +493,42 @@ export default function DesktopSite() {
     getMobileCasesSnapshot,
     getMobileCasesServerSnapshot,
   );
+
+  useLayoutEffect(() => {
+    const anchor = heroTitleAnchorRef.current;
+    const copy = heroCopyRef.current;
+    if (!anchor || !copy) {
+      return;
+    }
+
+    const syncWidth = () => {
+      if (window.innerWidth <= 980) {
+        copy.style.removeProperty('--hero-copy-max-width');
+        return;
+      }
+      const width = anchor.offsetWidth;
+      if (width > 0) {
+        copy.style.setProperty('--hero-copy-max-width', `${width}px`);
+      }
+    };
+
+    syncWidth();
+    const observer = new ResizeObserver(syncWidth);
+    observer.observe(anchor);
+    window.addEventListener('resize', syncWidth);
+    let cancelled = false;
+    document.fonts?.ready.then(() => {
+      if (!cancelled) {
+        syncWidth();
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+      window.removeEventListener('resize', syncWidth);
+    };
+  }, []);
 
   useEffect(() => {
     const section = contactsSectionRef.current;
@@ -1178,61 +1205,54 @@ export default function DesktopSite() {
   }, [isMobileCasesLayout, privateAreaTab, visibleDocuments.length]);
   const isPrivateArea = siteView !== 'public';
 
-  const visibleCaseItems = isMobileCasesLayout ? BEFORE_AFTER_ITEMS.slice(0, 15) : BEFORE_AFTER_ITEMS;
-  const mobileCaseColumns = isMobileCasesLayout
-    ? Array.from({ length: Math.ceil(visibleCaseItems.length / 3) }, (_, columnIndex) =>
-        visibleCaseItems.slice(columnIndex * 3, columnIndex * 3 + 3),
-      )
-    : [];
-
-  const renderCaseCard = (item: BeforeAfterItem, index: number) => {
-    const caseLayout = index >= 10 ? 'regular' : item.layout;
+  const renderCaseInfoCard = (groupIndex: number) => {
+    const infoCard = CASE_INFO_CARDS[groupIndex];
     const staggerStyle = {
-      ['--stagger' as string]: `${70 + (index % 8) * 28}ms`,
+      ['--stagger' as string]: `${70 + groupIndex * 48}ms`,
     } as CSSProperties;
-    const infoCardIndex = isMobileCasesLayout
-      ? MOBILE_CASE_INFO_INDEX_BY_ITEM.get(index)
-      : DESKTOP_CASE_INFO_INDEX_BY_ITEM.get(index);
 
-    if (typeof infoCardIndex === 'number') {
-      const infoCard = CASE_INFO_CARDS[infoCardIndex];
-      return (
-        <article
-          key={`info-card-${index}`}
-          className={`case-card case-card-${caseLayout} case-card-info case-card-clickable reveal-on-scroll`}
-          style={staggerStyle}
-          onClick={() =>
+    return (
+      <article
+        key={`info-card-${groupIndex}`}
+        className="case-card case-card-info case-card-clickable reveal-on-scroll"
+        style={staggerStyle}
+        onClick={() =>
+          openModal({
+            category: 'Approfondimento clinico',
+            title: infoCard.title,
+            description: infoCard.description,
+            images: getModalImages(infoCard.title),
+          })
+        }
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
             openModal({
               category: 'Approfondimento clinico',
               title: infoCard.title,
               description: infoCard.description,
               images: getModalImages(infoCard.title),
-            })
+            });
           }
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault();
-              openModal({
-                category: 'Approfondimento clinico',
-                title: infoCard.title,
-                description: infoCard.description,
-                images: getModalImages(infoCard.title),
-              });
-            }
-          }}
-          role="button"
-          tabIndex={0}
-        >
-          <h3 className="case-info-title">{infoCard.title}</h3>
-          <p className="case-info-copy">{infoCard.description}</p>
-        </article>
-      );
-    }
+        }}
+        role="button"
+        tabIndex={0}
+      >
+        <h3 className="case-info-title">{infoCard.title}</h3>
+        <p className="case-info-copy">{infoCard.description}</p>
+      </article>
+    );
+  };
+
+  const renderCasePhotoCard = (item: BeforeAfterItem, index: number) => {
+    const staggerStyle = {
+      ['--stagger' as string]: `${70 + (index % 8) * 28}ms`,
+    } as CSSProperties;
 
     return (
       <article
         key={`${item.caption}-${index}`}
-        className={`case-card case-card-${caseLayout} reveal-on-scroll`}
+        className="case-card case-card-regular reveal-on-scroll"
         style={staggerStyle}
       >
         <div className="case-media">
@@ -1278,7 +1298,7 @@ export default function DesktopSite() {
               </a>
               <nav className="center-nav" aria-label="Navigazione principale">
                 <a href="#services"><span>Servizi</span></a>
-                <a href="#cases"><span>Cosa facciamo</span></a>
+                <a href="#cases"><span>I nostri pazienti</span></a>
                 <a href="#values"><span>Valori</span></a>
               </nav>
               <div className="nav-right">
@@ -1306,17 +1326,14 @@ export default function DesktopSite() {
                 <h1 className="hero-title">
                   CI PRENDIAMO
                   <br />
-                  CURA DEL
+                  <span className="hero-title-anchor" ref={heroTitleAnchorRef}>CURA DEL</span>
                   <br />
                   TUO SORRISO
                 </h1>
-                <p className="hero-copy">
+                <p className="hero-copy" ref={heroCopyRef}>
                   Il nostro team esperto offre una gamma completa di servizi in un ambiente accogliente, per
                   garantire che la salute del tuo sorriso resti la nostra priorità.
                 </p>
-                <a className="btn btn-dark" href="#contacts">
-                  CONTATTACI
-                </a>
               </div>
               <div className="hero-image-wrap">
                 <img
@@ -1419,14 +1436,32 @@ export default function DesktopSite() {
                       style={{ ['--stagger' as string]: `${90 + index * 45}ms` } as CSSProperties}
                     >
                       <div className="clinic-map-embed-wrap">
-                        <iframe
-                          className="clinic-map-embed"
-                          src={GOOGLE_MAPS_EMBED_URL}
-                          title="Mappa Studio Dentistico Menini, Via S. Gervasio 3/b, Belluno"
-                          loading="lazy"
-                          referrerPolicy="no-referrer-when-downgrade"
-                          allowFullScreen
-                        />
+                        {mapsAllowed ? (
+                          <iframe
+                            className="clinic-map-embed"
+                            src={GOOGLE_MAPS_EMBED_URL}
+                            title="Mappa Studio Dentistico Menini, Via S. Gervasio 3/b, Belluno"
+                            loading="lazy"
+                            referrerPolicy="no-referrer-when-downgrade"
+                            allowFullScreen
+                          />
+                        ) : (
+                          <a
+                            className="clinic-map-static-link"
+                            href={GOOGLE_MAPS_URL}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label="Apri la posizione dello Studio Dentistico Menini su Google Maps"
+                          >
+                            <img
+                              className="clinic-map-static-img"
+                              src="/images/studio/mappa-studio.jpg"
+                              alt="Posizione dello Studio Dentistico Menini, Via S. Gervasio 3/b, Belluno"
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          </a>
+                        )}
                         <a
                           className="clinic-map-open-link"
                           href={GOOGLE_MAPS_URL}
@@ -1471,11 +1506,11 @@ export default function DesktopSite() {
         <section className="cases-wrap" id="cases">
           <div className="container">
             <p className="eyebrow">Prima e dopo</p>
-            <h2 className="title-xl reveal-on-scroll">Cosa facciamo</h2>
+            <h2 className="title-xl reveal-on-scroll">I nostri pazienti</h2>
             <p className="copy">
-              Una selezione di casi trattati nello studio, organizzati a collage con confronti prima/dopo
+              Una selezione di casi trattati nello studio, organizzati a collage con
               <br />
-              e descrizioni sintetiche del trattamento eseguito.
+              confronti prima/dopo e descrizioni sintetiche del trattamento eseguito.
             </p>
 
             <div className="cases-canvas">
@@ -1485,14 +1520,25 @@ export default function DesktopSite() {
               </div>
               <div className="cases-grid" ref={casesGridRef}>
                 {isMobileCasesLayout
-                  ? mobileCaseColumns.map((columnItems, columnIndex) => (
-                      <div key={`cases-column-${columnIndex}`} className="cases-column">
-                        {columnItems.map((item, rowIndex) =>
-                          renderCaseCard(item, columnIndex * 3 + rowIndex),
-                        )}
-                      </div>
-                    ))
-                  : visibleCaseItems.map((item, index) => renderCaseCard(item, index))}
+                  ? CASE_GROUPS.map((groupIndex) => {
+                      const base = groupIndex * 6;
+                      return (
+                        <div key={`cases-column-${groupIndex}`} className="cases-column">
+                          {renderCaseInfoCard(groupIndex)}
+                          {renderCasePhotoCard(BEFORE_AFTER_ITEMS[base], base)}
+                          {renderCasePhotoCard(BEFORE_AFTER_ITEMS[base + 1], base + 1)}
+                        </div>
+                      );
+                    })
+                  : CASE_GROUPS.flatMap((groupIndex) => {
+                      const base = groupIndex * 6;
+                      return [
+                        renderCaseInfoCard(groupIndex),
+                        ...BEFORE_AFTER_ITEMS.slice(base, base + 6).map((item, offset) =>
+                          renderCasePhotoCard(item, base + offset),
+                        ),
+                      ];
+                    })}
                 {!isMobileCasesLayout ? (
                   <article className="case-card case-card-cta">
                     <p className="case-cta-eyebrow">Vuoi un risultato simile?</p>
@@ -1632,6 +1678,12 @@ export default function DesktopSite() {
                     </a>
                   </article>
                   <article className="contact-pill">
+                    <p className="contact-pill-label">Telefono</p>
+                    <a className="contact-pill-value" href="tel:0437940495">
+                      {STUDIO_PHONE}
+                    </a>
+                  </article>
+                  <article className="contact-pill">
                     <p className="contact-pill-label">Indirizzo</p>
                     <span className="contact-pill-value">{STUDIO_ADDRESS}</span>
                   </article>
@@ -1650,6 +1702,7 @@ export default function DesktopSite() {
               <div className="footer-col">
                 <h4>Contatti studio</h4>
                 <a href={`mailto:${STUDIO_EMAIL}`}>{STUDIO_EMAIL}</a>
+                <a href="tel:0437940495">{STUDIO_PHONE}</a>
                 <p>{STUDIO_ADDRESS}</p>
               </div>
 
@@ -1658,7 +1711,7 @@ export default function DesktopSite() {
                 <a href="#top">Home</a>
                 <a href="#services">Servizi</a>
                 <a href="#clinic">La clinica</a>
-                <a href="#cases">Cosa facciamo</a>
+                <a href="#cases">I nostri pazienti</a>
                 <a href="#values">I nostri valori</a>
                 <a href="#faq">FAQ</a>
                 <a href="#contacts">Contatti</a>
@@ -1666,12 +1719,16 @@ export default function DesktopSite() {
 
               <div className="footer-col">
                 <h4>Informative</h4>
-                <p>Privacy e cookie policy saranno pubblicate prima della messa online.</p>
+                <a href="/privacy-policy">Privacy Policy</a>
+                <a href="/cookie-policy">Cookie Policy</a>
+                <button type="button" className="footer-link-btn" onClick={resetCookieConsent}>
+                  Preferenze cookie
+                </button>
               </div>
             </div>
 
             <div className="footer-bottom">
-              <div>© Studio Dentistico Menini</div>
+              <div>© Studio Dentistico Dr. Italo e Dr. Francesco Menini — P.IVA 00663490258</div>
               <div>Tutti i diritti riservati</div>
             </div>
           </div>
@@ -1716,6 +1773,7 @@ export default function DesktopSite() {
             </div>
           </div>
         ) : null}
+        <CookieBanner />
           </>
         ) : (
           <>
@@ -1828,6 +1886,16 @@ export default function DesktopSite() {
                     <a className="patient-auth-assist-link" href={`mailto:${STUDIO_EMAIL}`}>
                       Contatta la segreteria.
                     </a>
+                    <br />
+                    Consulta la{' '}
+                    <a className="patient-auth-assist-link" href="/privacy-policy">
+                      Privacy Policy
+                    </a>{' '}
+                    e la{' '}
+                    <a className="patient-auth-assist-link" href="/cookie-policy">
+                      Cookie Policy
+                    </a>
+                    .
                   </p>
                 </form>
               </PrivateLoginLayout>

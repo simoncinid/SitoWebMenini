@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "verify:backend": "node --check api/_lib/patient-gateway.js && node --check api/patient/login.js && node --check api/patient/logout.js && node --check api/patient/[resource].js && node scripts/verify-patient-backend.mjs",
+    "verify:backend": "node --check api/_lib/patient-gateway.js && node --check api/_lib/logix-chat-store.js && node --check api/_lib/operator-auth.js && node --check api/_lib/chat-ai.js && node --check api/_lib/chat-service.js && node --check api/_lib/patient-chat.js && node --check api/patient/login.js && node --check api/patient/logout.js && node --check api/patient/[resource].js && node --check api/operator/[resource].js && node --check api/cron/purge-chat.js && node --check scripts/chat-admin.mjs && node scripts/verify-patient-backend.mjs && node scripts/verify-chat-backend.mjs",
     "verify:release": "npm run build && node scripts/verify-release.mjs",
     "preview": "vite preview"
   },

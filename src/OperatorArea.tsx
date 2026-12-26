@@ -22,9 +22,10 @@ function OperatorConversation({ patientId, onExpired }: ExpiryProps & { patientI
   }, signal)} onExpired={onExpired} />;
 }
 
-function patientLabel(name: string | null | undefined) {
+function patientLabel(name: string | null | undefined, patientId?: string) {
   const trimmed = name?.trim();
-  return trimmed || 'Paziente';
+  if (trimmed) return trimmed;
+  return patientId ? `Paziente #${patientId}` : 'Paziente';
 }
 
 function OperatorInbox({ onExpired, onWaitingCount }: ExpiryProps & { onWaitingCount: (count: number) => void }) {
@@ -34,6 +35,7 @@ function OperatorInbox({ onExpired, onWaitingCount }: ExpiryProps & { onWaitingC
   const [offset, setOffset] = useState(0);
   const threadTitle = useRef<HTMLHeadingElement>(null);
   const activeQueueItem = useRef<HTMLButtonElement | null>(null);
+  const selectedLabel = patientLabel(selected?.patientName, selected?.patientId);
 
   useEffect(() => {
     if (selected) threadTitle.current?.focus();
@@ -92,7 +94,7 @@ function OperatorInbox({ onExpired, onWaitingCount }: ExpiryProps & { onWaitingC
                   setSelected({ patientId: chat.patientId, patientName: chat.patientName });
                 }}
               >
-                <strong>{patientLabel(chat.patientName)}</strong>
+                <strong>{patientLabel(chat.patientName, chat.patientId)}</strong>
                 <time dateTime={chat.updatedAt}>{queueDate.format(new Date(chat.updatedAt))}</time>
                 <span className={`patient-status-badge patient-status-${queueStatus[chat.state].style}`}>
                   {queueStatus[chat.state].label}
@@ -111,8 +113,19 @@ function OperatorInbox({ onExpired, onWaitingCount }: ExpiryProps & { onWaitingC
       {selected ? (
         <section className="operator-thread" aria-labelledby="operator-thread-title">
           <header className="operator-thread-heading">
-            <button type="button" className="btn btn-light operator-back" onClick={() => setSelected(null)}>← Conversazioni</button>
-            <h2 id="operator-thread-title" tabIndex={-1} ref={threadTitle}>{patientLabel(selected.patientName)}</h2>
+            <span className="operator-thread-list-title" aria-hidden="true">Conversazioni</span>
+            <h2 id="operator-thread-title" tabIndex={-1} ref={threadTitle}>
+              <span className="operator-thread-name">{selectedLabel}</span>
+              <button
+                type="button"
+                className="operator-back"
+                aria-label={`${selectedLabel}, torna alle conversazioni`}
+                onClick={() => setSelected(null)}
+              >
+                <span aria-hidden="true">←</span>
+                <span className="operator-back-title">{selectedLabel}</span>
+              </button>
+            </h2>
           </header>
           <OperatorConversation key={selected.patientId} patientId={selected.patientId} onExpired={onExpired} />
         </section>
@@ -126,6 +139,7 @@ function OperatorInbox({ onExpired, onWaitingCount }: ExpiryProps & { onWaitingC
 function KnowledgeEditor({ onExpired }: ExpiryProps) {
   const [knowledge, setKnowledge] = useState<Knowledge | null>(null);
   const [text, setText] = useState('');
+  const [prompt, setPrompt] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [pending, setPending] = useState(false);
@@ -136,7 +150,7 @@ function KnowledgeEditor({ onExpired }: ExpiryProps) {
     const current = new AbortController();
     controller.current = current;
     void operatorChat.knowledge(current.signal).then((data) => {
-      if (!current.signal.aborted) { setKnowledge(data); setText(data.body); }
+      if (!current.signal.aborted) { setKnowledge(data); setText(data.body); setPrompt(data.prompt); }
     }).catch((error: unknown) => {
       if (current.signal.aborted) return;
       if (error instanceof ChatApiError && error.status === 401) onExpired();
@@ -154,11 +168,12 @@ function KnowledgeEditor({ onExpired }: ExpiryProps) {
     setError('');
     setNotice('');
     try {
-      const result = await operatorChat.saveKnowledge(text, knowledge.version, signal);
+      const result = await operatorChat.saveKnowledge(text, prompt, knowledge.version, signal);
       if (signal.aborted) return;
       setKnowledge(result);
       setText(result.body);
-      setNotice(result.published ? 'Conoscenza pubblicata per l’assistente.' : result.body ? 'Bozza salvata. Pubblicala quando OpenAI è configurato.' : 'Conoscenza vuota. Le richieste passano alla segreteria.');
+      setPrompt(result.prompt);
+      setNotice(result.published ? 'Impostazioni dell’assistente pubblicate.' : 'Impostazioni salvate. Le richieste passano alla segreteria.');
     } catch (error) {
       if (signal.aborted) return;
       if (error instanceof ChatApiError && error.status === 401) onExpired();
@@ -192,6 +207,8 @@ function KnowledgeEditor({ onExpired }: ExpiryProps) {
         <>
           <label className="patient-auth-label" htmlFor="operator-knowledge">Testo della base di conoscenza</label>
           <textarea className="patient-auth-input operator-knowledge-input" id="operator-knowledge" maxLength={20000} rows={4} value={text} disabled={pending} onChange={(event) => setText(event.target.value)} />
+          <label className="patient-auth-label" htmlFor="operator-prompt">Istruzioni dell’assistente</label>
+          <textarea className="patient-auth-input operator-knowledge-input" id="operator-prompt" maxLength={2000} rows={3} value={prompt} disabled={pending} onChange={(event) => setPrompt(event.target.value)} />
           {saveButton('mobile')}
           {error && (
             <button className="btn btn-light" type="button" onClick={() => { setError(''); setNotice(''); setReload((value) => value + 1); }}>
@@ -363,7 +380,7 @@ export default function OperatorArea() {
             formDescription="Accedi con le credenziali dello studio."
           >
             <form className="patient-auth-form" onSubmit={(event) => void login(event)}>
-              <label className="patient-auth-label" htmlFor="operator-user">Nome utente</label>
+              <label className="patient-auth-label" htmlFor="operator-user">Email o nome utente</label>
               <input className="patient-auth-input" id="operator-user" autoComplete="username" autoCapitalize="none" spellCheck={false} required maxLength={64} value={loginName} onChange={(event) => setLoginName(event.target.value)} />
               <label className="patient-auth-label" htmlFor="operator-password">Password</label>
               <input className="patient-auth-input" id="operator-password" type="password" autoComplete="current-password" required maxLength={256} value={password} onChange={(event) => setPassword(event.target.value)} />

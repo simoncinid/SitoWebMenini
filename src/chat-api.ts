@@ -10,7 +10,7 @@ export type Inbox = {
   hasNext: boolean;
   waitingCount: number;
 };
-export type Knowledge = { body: string; version: number; published: boolean; updatedAt: string | null; openaiConfigured: boolean };
+export type Knowledge = { body: string; prompt: string; version: number; published: boolean; updatedAt: string | null; openaiConfigured: boolean };
 
 export function chatError(error: unknown, fallback: string) {
   if (error instanceof ChatApiError) {
@@ -61,6 +61,6 @@ export const operatorChat = {
   send: (patientId: string, body: { text: string; lastMessageId: string; requestId: string }, signal: AbortSignal) =>
     request<Conversation>('operator/chat', { method: 'POST', body: { ...body, patientId }, signal }),
   knowledge: (signal: AbortSignal) => request<Knowledge>('operator/knowledge', { signal }),
-  saveKnowledge: (text: string, version: number, signal: AbortSignal) =>
-    request<Knowledge>('operator/knowledge', { method: 'PUT', body: { text, version }, signal }),
+  saveKnowledge: (text: string, prompt: string, version: number, signal: AbortSignal) =>
+    request<Knowledge>('operator/knowledge', { method: 'PUT', body: { text, prompt, version }, signal }),
 };
